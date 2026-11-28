@@ -88,6 +88,10 @@ function init() {
       db.prepare('INSERT INTO users (email, name, password_hash, role, created_at) VALUES (?,?,?,\'admin\',?)')
         .run(adminEmail, 'Administrator', hashPassword(adminPass), now());
       console.log('[db] admin account created:', adminEmail);
+    } else {
+      // The account already exists (e.g. signed up normally or with Google): make sure it has admin rights.
+      const r = db.prepare("UPDATE users SET role='admin' WHERE id = ? AND role != 'admin'").run(existing.id);
+      if (r.changes) console.log('[db] existing account promoted to admin:', adminEmail);
     }
   }
   migrate();
