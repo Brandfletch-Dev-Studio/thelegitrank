@@ -129,6 +129,40 @@ function listPage({ user, posts, kind, page, pages }) {
   </div></section>` });
 }
 
+// Affiliate disclosure and FAQ structured data.
+//
+// Any article carrying a /go/ link gets a plain-language disclosure above the
+// body: the site's whole value is that the verdict is not for sale, and saying
+// so out loud is both an obligation and the reason readers come back.
+const plainText = (s) => String(s || '')
+  .replace(/\*\*(.+?)\*\*/g, '$1')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .trim();
+
+const hasAffiliateLink = (body) => /\]\(\/go\/[a-z0-9_-]+/i.test(String(body || ''));
+
+/** Q/A pairs from a "## FAQ" section, so the page can emit FAQPage schema. */
+function faqPairs(body) {
+  const lines = String(body || '').split(/\r?\n/);
+  const out = [];
+  let inFaq = false, question = null, answer = [];
+  const flush = () => {
+    const a = plainText(answer.join(' '));
+    if (question && a) out.push({ q: question, a });
+    question = null; answer = [];
+  };
+  for (const line of lines) {
+    const h2 = line.match(/^##\s+(.+)$/);
+    if (h2) { flush(); inFaq = /^faq\b/i.test(h2[1].trim()); continue; }
+    if (!inFaq) continue;
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h3) { flush(); question = plainText(h3[1]); continue; }
+    if (question && line.trim()) answer.push(line);
+  }
+  flush();
+  return out;
+}
+
 function postPage({ user, p, biz, related }) {
   const url = `/blog/${p.slug}`;
   const ld = [{
@@ -146,6 +180,16 @@ function postPage({ user, p, biz, related }) {
       { '@type': 'ListItem', position: 3, name: p.title, item: SEO.abs(url) },
     ],
   }];
+  const faq = faqPairs(p.body);
+  if (faq.length) {
+    ld.push({
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: faq.map(({ q, a }) => ({
+        '@type': 'Question', name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    });
+  }
   const bizBox = biz ? `
     <aside class="card post-biz">
       <p class="muted small">Featured business</p>
@@ -165,6 +209,7 @@ function postPage({ user, p, biz, related }) {
   </div></section>
   <section class="pad"><div class="wrap narrow post-wrap">
     ${p.cover_path ? `<img class="post-cover" src="/blog/cover/${p.id}" alt="">` : ''}
+    ${hasAffiliateLink(p.body) ? `<p class="post-disclosure small"><b>Some links here pay us.</b> If you buy through one, The Legit Rank may earn a commission at no extra cost to you. It does not change the verdict: we say what the fees, the payout routes and the complaints actually are.</p>` : ''}
     <div class="post-body">${render(p.body)}</div>
     ${p.sources ? `<div class="post-sources"><h2>Evidence &amp; sources</h2>${render(p.sources)}</div>` : ''}
     ${bizBox}

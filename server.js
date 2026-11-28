@@ -26,6 +26,8 @@ if (!process.env.SESSION_SECRET) console.warn('[warn] SESSION_SECRET not set —
 
 dbm.init();
 const blog = require('./blog');
+const affiliate = require('./affiliate');
+const publish = require('./publish');
 
 // ---------- helpers ----------
 function canEditBiz(user, b) {
@@ -238,6 +240,8 @@ async function handle(req, res) {
   // ---------- public GET routes ----------
   if (method === 'GET') {
     if (blog.get({ pathname, q, user, res, html, admAllow })) return;
+    if (affiliate.get({ pathname, q, user, res, html, admAllow, ip, referer: req.headers.referer, ua: req.headers['user-agent'] })) return;
+    if (publish.get({ pathname, q, user, res, html, admAllow })) return;
     if (pathname === '/') {
       return html(res, 200, views.home({ user, stats: dbm.platformStats(), top: dbm.topBusinesses(6), trending: dbm.trendingBusinesses(6), postsHtml: blog.latest(3).map(blog.postCard).join(''),
         catCounts: Object.fromEntries(dbm.db.prepare(`SELECT category, COUNT(*) AS n FROM businesses WHERE status='active' GROUP BY category`).all().map(r => [r.category, r.n])), msg: q.get('msg') }));
@@ -703,9 +707,12 @@ async function handle(req, res) {
       return redirect(res, '/dashboard?msg=reviewDeleted');
     }
 
+    if (await publish.post({ pathname, q, req, res })) return;
+
     let body;
     try { body = await readBody(req); } catch { return send(res, 413, 'Payload too large'); }
     if (blog.post({ pathname, body, user, res, html, redirect, admAllow, isImageFile, imageExt })) return;
+    if (affiliate.post({ pathname, body, user, res, html, redirect, admAllow })) return;
 
     if (pathname === '/login' || pathname === '/signup') {
       if (rateLimited('auth:' + ip, 10)) return send(res, 429, 'Too many attempts. Try again in a minute.');
