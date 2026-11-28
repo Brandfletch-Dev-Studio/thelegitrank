@@ -139,6 +139,10 @@ const plainText = (s) => String(s || '')
   .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
   .trim();
 
+/** Stamp every /go/ link with the article's slug so the click is attributable. */
+const withAttribution = (body, slug) => String(body || '')
+  .replace(/\(\/go\/([a-z0-9_-]+)\)/gi, (m, key) => `(/go/${key}?p=${encodeURIComponent(slug)})`);
+
 const hasAffiliateLink = (body) => /\]\(\/go\/[a-z0-9_-]+/i.test(String(body || ''));
 
 /** Q/A pairs from a "## FAQ" section, so the page can emit FAQPage schema. */
@@ -197,6 +201,7 @@ function postPage({ user, p, biz, related }) {
       <p class="muted small">${esc(biz.category)} · ${esc(biz.city)}, ${esc(biz.country)}</p>
       <a class="btn-mini btn-mini-g" href="/business/${esc(biz.slug)}">Read buyer reviews →</a>
     </aside>` : '';
+  const body = withAttribution(p.body, p.slug);
   const shareUrl = encodeURIComponent(SEO.abs(url));
   const shareText = encodeURIComponent(p.title);
   return views.layout({ title: p.title, user,
@@ -209,8 +214,8 @@ function postPage({ user, p, biz, related }) {
   </div></section>
   <section class="pad"><div class="wrap narrow post-wrap">
     ${p.cover_path ? `<img class="post-cover" src="/blog/cover/${p.id}" alt="">` : ''}
-    ${hasAffiliateLink(p.body) ? `<p class="post-disclosure small"><b>Some links here pay us.</b> If you buy through one, The Legit Rank may earn a commission at no extra cost to you. It does not change the verdict: we say what the fees, the payout routes and the complaints actually are.</p>` : ''}
-    <div class="post-body">${render(p.body)}</div>
+    ${hasAffiliateLink(body) ? `<p class="post-disclosure small"><b>Some links here pay us.</b> If you buy through one, The Legit Rank may earn a commission at no extra cost to you. It does not change the verdict: we say what the fees, the payout routes and the complaints actually are.</p>` : ''}
+    <div class="post-body">${render(body)}</div>
     ${p.sources ? `<div class="post-sources"><h2>Evidence &amp; sources</h2>${render(p.sources)}</div>` : ''}
     ${bizBox}
     <p class="post-share small">Share:
