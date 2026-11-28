@@ -1172,20 +1172,37 @@ const ADM_SECTIONS = [
   ['analytics', 'Analytics', '/admin/analytics'],
   ['audit', 'Audit log', '/admin/audit'],
 ];
+const ADM_ICONS = {
+  overview: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z',
+  businesses: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6M9 10h.01M15 10h.01',
+  verifications: 'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6zM8.8 12l2.2 2.2L15.4 10',
+  moderation: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  reports: 'M12 4l9 16H3zM12 10v4M12 17.5v.5',
+  users: 'M16 20v-1.5a4 4 0 00-4-4H8a4 4 0 00-4 4V20M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM20 20v-1.5a3.5 3.5 0 00-2.5-3.3',
+  blog: 'M5 4h10l4 4v12H5zM8 12h8M8 16h6',
+  settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 00-4 0zM6 17a2 2 0 104 0 2 2 0 00-4 0z',
+  analytics: 'M5 20V10M12 20V4M19 20v-7',
+  audit: 'M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01',
+};
+const admIcon = (id, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ADM_ICONS[id] || ''}"/></svg>`;
 function admNav(active) {
-  return `<nav class="adm-nav">${ADM_SECTIONS.map(([id, label, href]) =>
-    `<a class="chip ${id === active ? 'chip-on' : ''}" href="${href}">${label}</a>`).join('')}</nav>`;
+  return `<nav class="adm-menu" aria-label="Admin sections">${ADM_SECTIONS.map(([id, label, href]) =>
+    `<a class="adm-link${id === active ? ' on' : ''}" href="${href}"${id === active ? ' aria-current="page"' : ''}>${admIcon(id)}<span>${label}</span></a>`).join('')}</nav>`;
 }
 function admPage(user, active, heading, inner, msg) {
   return layout({ title: heading + ' — Control Centre — The Legit Rank', user, seo: { desc: 'The Legit Rank admin control centre.', path: '/admin', noindex: true }, content: `
-  <section class="page-head"><div class="wrap">
-    <h1 class="sec">Control Centre</h1>
-    <p class="sec-sub muted small">The Legit Rank staff area — every action is recorded in the audit log.</p>
-    ${admNav(active)}
-    ${msg ? `<div class="adm-msg">${esc(msg)}</div>` : ''}
-    <h2 class="adm-h">${heading}</h2>
-    ${inner}
-  </div></section>` });
+  <div class="adm-shell">
+    <aside class="adm-side">
+      <div class="adm-brand"><b>Control Centre</b><small>Staff area</small></div>
+      ${admNav(active)}
+      <p class="adm-foot">Every action is recorded in the audit log.</p>
+    </aside>
+    <main class="adm-main">
+      <header class="adm-top"><h1>${heading}</h1></header>
+      ${msg ? `<div class="adm-msg">${esc(msg)}</div>` : ''}
+      ${inner}
+    </main>
+  </div>` });
 }
 function statusChip(st) {
   const map = { active: 'v-chip', verified: 'v-chip', approved: 'v-chip', resolved: 'v-chip', published: 'v-chip',
@@ -1198,37 +1215,38 @@ function confirmBox(name, label) {
 }
 
 function adminOverview({ user, stats, activity, msg }) {
-  const tiles = [
-    ['Users', stats.users, '/admin/users'], ['Businesses', stats.businesses, '/admin/businesses'],
-    ['Published reviews', stats.reviews, '/admin/moderation'],
+  const big = [
+    ['users', 'Users', stats.users, '/admin/users'],
+    ['businesses', 'Businesses', stats.businesses, '/admin/businesses'],
+    ['moderation', 'Published reviews', stats.reviews, '/admin/moderation'],
+  ].map(([ic, label, n, href]) => `<a class="adm-kpi" href="${href}"><span class="adm-kpi-ic">${admIcon(ic, 22)}</span><b>${n}</b><span>${label}</span></a>`).join('');
+  const todo = [
     ['Pending verifications', stats.pendingVerifications, '/admin/verifications'],
-    ['Docs requested', stats.docsRequested, '/admin/verifications'],
-    ['Pending claims', stats.pendingClaims, '/admin/verifications'],
+    ['Documents requested', stats.docsRequested, '/admin/verifications'],
+    ['Pending ownership claims', stats.pendingClaims, '/admin/verifications'],
     ['Open reports', stats.openReports, '/admin/reports'],
-    ['Urgent reports', stats.urgentReports, '/admin/reports'],
+    ['Urgent reports', stats.urgentReports, '/admin/reports', 'urgent'],
+    ['Pending appeals', stats.pendingAppeals, '/admin/moderation'],
     ['Hidden reviews', stats.hiddenReviews, '/admin/moderation'],
     ['Suspended users', stats.suspendedUsers, '/admin/users'],
-    ['Pending appeals', stats.pendingAppeals, '/admin/moderation'],
-  ].map(([label, n, href]) => `<a class="stat-tile" href="${href}"><b>${n}</b><span>${label}</span></a>`).join('');
+  ];
+  const open = todo.reduce((s, t) => s + (t[1] > 0 && t[3] !== 'urgent' ? 1 : 0), 0);
+  const todoHtml = todo.map(([label, n, href, kind]) =>
+    `<li><a class="adm-todo ${n > 0 ? (kind === 'urgent' ? 'is-urgent' : 'is-open') : 'is-zero'}" href="${href}"><span>${label}</span><b>${n}</b></a></li>`).join('');
   const act = activity.map(a =>
-    `<li><span class="muted small">${a.created_at.slice(0, 10)}</span> · <b>${esc(a.kind)}</b> — ${esc(a.label || '')}</li>`).join('');
+    `<li><span class="adm-act-kind">${esc(a.kind)}</span><span class="adm-act-text">${esc(a.label || '')}</span><span class="adm-act-date muted small">${a.created_at.slice(0, 10)}</span></li>`).join('');
   return admPage(user, 'overview', 'Overview', `
-  <div class="stat-tiles">${tiles}</div>
+  <div class="adm-kpis">${big}</div>
   <div class="adm-cols">
-    <div class="card adm-block">
-      <h3>Recent activity</h3>
-      <ul class="act-list">${act || '<li class="muted">Nothing yet.</li>'}</ul>
-    </div>
-    <div class="card adm-block">
-      <h3>Five critical questions</h3>
-      <ul class="act-list">
-        <li><b>Legit vs needs verification</b> → <a href="/admin/verifications">Verification centre</a> (${stats.pendingVerifications} pending)</li>
-        <li><b>Genuine vs suspicious reviews</b> → <a href="/admin/moderation">Moderation</a> (${stats.hiddenReviews} hidden, ${stats.pendingAppeals} appeals)</li>
-        <li><b>Scam reports</b> → <a href="/admin/reports">Reports</a> (${stats.openReports} open${stats.urgentReports ? ', <b class="urgent">' + stats.urgentReports + ' urgent</b>' : ''})</li>
-        <li><b>Platform abuse</b> → <a href="/admin/users">Users</a> (${stats.suspendedUsers} restricted/suspended)</li>
-        <li><b>Growth & revenue</b> → <a href="/admin/analytics">Analytics</a></li>
-      </ul>
-    </div>
+    <section class="adm-card">
+      <h2>Needs your attention</h2>
+      <p class="muted small">${open || stats.urgentReports ? 'Tap an item to work through it.' : 'You are all caught up.'}</p>
+      <ul class="adm-todos">${todoHtml}</ul>
+    </section>
+    <section class="adm-card">
+      <h2>Recent activity</h2>
+      <ul class="adm-acts">${act || '<li class="muted">Nothing yet.</li>'}</ul>
+    </section>
   </div>`, msg);
 }
 
@@ -1486,14 +1504,14 @@ function adminUsers({ user, users, qq, msg }) {
   <form method="get" action="/admin/users" class="adm-search">
     <input name="q" value="${esc(qq || '')}" placeholder="Search users…"><button class="btn-mini btn-mini-g">Search</button>
   </form>
-  ${users.length ? `<table class="adm-table"><thead><tr><th>User</th><th>Reviews</th><th>Status</th><th>Joined</th><th>Manage</th></tr></thead><tbody>${rows}</tbody></table>`
+  ${users.length ? `<table class="adm-table stack users"><thead><tr><th>User</th><th>Reviews</th><th>Status</th><th>Joined</th><th>Manage</th></tr></thead><tbody>${rows}</tbody></table>`
     : '<div class="empty"><p class="muted">No users found.</p></div>'}
   <p class="tiny muted">Moderators can access moderation, reports and verification only. Only admins reach businesses, users, settings, analytics and the audit log. Permissions are enforced on the server.</p>`, msg);
 }
 
 function adminSettings({ user, categories, reviewMin, msg }) {
   const cats = categories.map(c => `
-    <tr><td>${esc(c.name)}</td><td><form method="post" action="/admin/category/${c.id}/delete">${confirmBox('confirm', 'delete')}<button class="btn-mini">Delete</button></form></td></tr>`).join('');
+    <tr><td>${esc(c.name)}</td><td class="cat-act"><form method="post" action="/admin/category/${c.id}/delete" class="cat-del">${confirmBox('confirm', 'delete')}<button class="btn-mini">Delete</button></form></td></tr>`).join('');
   return admPage(user, 'settings', 'Platform settings', `
   <div class="adm-cols">
     <div class="card adm-block">
