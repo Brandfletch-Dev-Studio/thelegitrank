@@ -76,3 +76,133 @@
       });
     });
   });
+
+
+  // ---------- add-business stepper (progressive enhancement) ----------
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('addBizForm');
+    if (!form) return;
+    var steps = Array.prototype.slice.call(form.querySelectorAll('.step'));
+    var bar = Array.prototype.slice.call(document.querySelectorAll('#stepBar li'));
+    var next = form.querySelector('[data-next]');
+    var back = form.querySelector('[data-back]');
+    var submit = form.querySelector('[data-submit]');
+    var cur = Math.min(steps.length, Math.max(1, parseInt(form.getAttribute('data-start'), 10) || 1));
+    form.classList.add('js-steps');
+
+    function stepValid(n) {
+      var els = steps[n - 1].querySelectorAll('input, select, textarea');
+      for (var i = 0; i < els.length; i++) {
+        if (!els[i].checkValidity()) { els[i].reportValidity(); return false; }
+      }
+      return true;
+    }
+    function summary() {
+      var dl = document.getElementById('addSummary');
+      if (!dl) return;
+      while (dl.firstChild) dl.removeChild(dl.firstChild);
+      [['bn', 'Name'], ['bc', 'Category'], ['bci', 'City'], ['bco', 'Country'], ['bd', 'Description'], ['bw', 'Website'], ['bp', 'Phone']].forEach(function (f) {
+        var el = document.getElementById(f[0]);
+        if (!el || !el.value) return;
+        var dt = document.createElement('dt'); dt.textContent = f[1];
+        var dd = document.createElement('dd'); dd.textContent = el.value;
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      var logo = document.getElementById('bl');
+      if (logo && logo.files && logo.files[0]) {
+        var dt2 = document.createElement('dt'); dt2.textContent = 'Logo';
+        var dd2 = document.createElement('dd'); dd2.textContent = logo.files[0].name;
+        dl.appendChild(dt2); dl.appendChild(dd2);
+      }
+    }
+    function show(n) {
+      cur = n;
+      steps.forEach(function (s, i) { s.classList.toggle('on', i === n - 1); });
+      bar.forEach(function (li, i) { li.classList.toggle('on', i === n - 1); li.classList.toggle('done', i < n - 1); });
+      back.style.display = n > 1 ? '' : 'none';
+      next.style.display = n < steps.length ? '' : 'none';
+      submit.style.display = n === steps.length ? '' : 'none';
+      if (n === steps.length) summary();
+      window.scrollTo(0, 0);
+    }
+    next.addEventListener('click', function () { if (stepValid(cur)) show(cur + 1); });
+    back.addEventListener('click', function () { show(cur - 1); });
+    form.addEventListener('submit', function (e) {
+      for (var i = 1; i <= steps.length; i++) {
+        if (!stepValid(i)) { e.preventDefault(); show(i); return; }
+      }
+    });
+    show(cur);
+  });
+
+
+  // ---------- live search suggestions (progressive enhancement) ----------
+  document.addEventListener('DOMContentLoaded', function () {
+    var input = document.querySelector('input[data-suggest]');
+    var box = document.getElementById('suggest');
+    if (!input || !box || !window.fetch) return;
+    var timer = null, seq = 0, active = -1;
+
+    function clear() {
+      while (box.firstChild) box.removeChild(box.firstChild);
+      box.hidden = true; active = -1;
+      input.setAttribute('aria-expanded', 'false');
+    }
+    function mk(tag, cls, text) {
+      var el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text != null) el.textContent = text;
+      return el;
+    }
+    function row(b) {
+      var a = mk('a', 'sg-row');
+      a.href = '/business/' + encodeURIComponent(b.slug) + (input.getAttribute('data-to') === 'review' ? '/review' : '');
+      a.setAttribute('role', 'option');
+      a.appendChild(mk('span', 'sg-av', b.name.slice(0, 2).toUpperCase()));
+      var tx = mk('span', 'sg-tx');
+      tx.appendChild(mk('b', '', b.name));
+      tx.appendChild(mk('small', '', b.category + ' · ' + b.city + ', ' + b.country));
+      a.appendChild(tx);
+      if (b.verified) a.appendChild(mk('span', 'v-chip', '✓ Verified'));
+      a.appendChild(mk('span', 'sg-rt', b.review_count ? '★ ' + b.avg_rating + ' (' + b.review_count + ')' : 'No reviews yet'));
+      return a;
+    }
+    function render(list, term) {
+      clear();
+      if (list.length) {
+        list.forEach(function (b) { box.appendChild(row(b)); });
+      } else {
+        var none = mk('a', 'sg-none');
+        none.href = '/businesses/new';
+        none.appendChild(document.createTextNode('No match for “' + term + '”. '));
+        none.appendChild(mk('b', '', 'Add it so buyers can review it →'));
+        box.appendChild(none);
+      }
+      box.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function lookup() {
+      var term = input.value.trim();
+      if (term.length < 2) { clear(); return; }
+      var mine = ++seq;
+      fetch('/api/suggest?q=' + encodeURIComponent(term), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (list) { if (mine === seq) render(list, term); })
+        .catch(function () {});
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(lookup, 180); });
+    input.addEventListener('keydown', function (e) {
+      var rows = box.querySelectorAll('.sg-row');
+      if (e.key === 'Escape') { clear(); return; }
+      if (!rows.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+        rows.forEach(function (r, i) { r.classList.toggle('on', i === active); });
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault();
+        window.location.href = rows[active].href;
+      }
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== input) clear(); });
+  });
