@@ -25,6 +25,7 @@ function safeNext(n) {
 if (!process.env.SESSION_SECRET) console.warn('[warn] SESSION_SECRET not set — sessions reset on restart');
 
 dbm.init();
+const blog = require('./blog');
 
 // ---------- helpers ----------
 function canEditBiz(user, b) {
@@ -77,7 +78,7 @@ function currentUser(req) {
 const ADM_ALLOWED = {
   overview: ['admin', 'moderator'], businesses: ['admin'], verifications: ['admin', 'moderator'],
   moderation: ['admin', 'moderator'], reports: ['admin', 'moderator'], users: ['admin'],
-  settings: ['admin'], analytics: ['admin'], audit: ['admin'],
+  settings: ['admin'], analytics: ['admin'], audit: ['admin'], blog: ['admin'],
 };
 function admAllow(u, section) { return !!(u && ADM_ALLOWED[section] && ADM_ALLOWED[section].includes(u.role)); }
 
@@ -173,6 +174,7 @@ function html(res, code, body, extraCookies) {
 }
 function redirect(res, loc, extraCookies) {
   const headers = { Location: loc };
+  if (!extraCookies && res._setCookie) extraCookies = res._setCookie;
   if (extraCookies) headers['Set-Cookie'] = extraCookies;
   res.writeHead(302, headers);
   res.end();
@@ -222,7 +224,7 @@ async function handle(req, res) {
     if (pathname === '/og-default.jpg') return serveStatic(req, res, 'og-default.jpg');
     if (pathname === '/robots.txt') {
       const body = ['User-agent: *', 'Allow: /',
-        'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /businesses/new',
+        'Disallow: /admin', 'Disallow: /api/', 'Disallow: /dashboard', 'Disallow: /businesses/new',
         'Disallow: /claim/', 'Disallow: /verify/', 'Disallow: /report',
         'Disallow: /review/', 'Disallow: /login', 'Disallow: /signup', 'Disallow: /auth/',
         '', 'Sitemap: ' + SEO.SITE + '/sitemap.xml', ''].join('\n');
@@ -231,12 +233,14 @@ async function handle(req, res) {
     if (pathname === '/favicon.ico') return send(res, 204, '');
   }
 
-  const user = currentUser(req);
+  let user = currentUser(req);
 
   // ---------- public GET routes ----------
   if (method === 'GET') {
+    if (blog.get({ pathname, q, user, res, html, admAllow })) return;
     if (pathname === '/') {
-      return html(res, 200, views.home({ user, stats: dbm.platformStats(), top: dbm.topBusinesses(6), trending: dbm.trendingBusinesses(6), msg: q.get('msg') }));
+      return html(res, 200, views.home({ user, stats: dbm.platformStats(), top: dbm.topBusinesses(6), trending: dbm.trendingBusinesses(6), postsHtml: blog.latest(3).map(blog.postCard).join(''),
+        catCounts: Object.fromEntries(dbm.db.prepare(`SELECT category, COUNT(*) AS n FROM businesses WHERE status='active' GROUP BY category`).all().map(r => [r.category, r.n])), msg: q.get('msg') }));
     }
 
     let categoryMatch = pathname.match(/^\/category\/([a-z0-9-]+)$/);
@@ -261,6 +265,21 @@ async function handle(req, res) {
       return html(res, 200, views.placePage({ user, kind, place: hit.name, results: dbm.businessesInPlace(kind, hit.name), places }));
     }
 
+    if (pathname === '/api/suggest') {
+      const term = String(q.get('q') || '').trim().slice(0, 60).toLowerCase();
+      let rows = [];
+      if (term.length >= 2) {
+        const like = '%' + term.replace(/[\\%_]/g, m => '\\' + m) + '%';
+        const starts = term.replace(/[\\%_]/g, m => '\\' + m) + '%';
+        rows = dbm.db.prepare(`SELECT b.slug, b.name, b.category, b.city, b.country, b.verified,
+            (SELECT ROUND(AVG(r.rating),1) FROM reviews r WHERE r.business_id=b.id AND r.hidden=0) AS avg_rating,
+            (SELECT COUNT(*) FROM reviews r WHERE r.business_id=b.id AND r.hidden=0) AS review_count
+          FROM businesses b
+          WHERE b.status='active' AND (LOWER(b.name) LIKE ? ESCAPE '\\' OR LOWER(b.city) LIKE ? ESCAPE '\\' OR LOWER(b.category) LIKE ? ESCAPE '\\')
+          ORDER BY (LOWER(b.name) LIKE ? ESCAPE '\\') DESC, review_count DESC LIMIT 5`).all(like, like, like, starts);
+      }
+      return send(res, 200, JSON.stringify(rows), { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    }
     if (pathname === '/search') {
       const q_ = (q.get('q') || '').slice(0, 80);
       const cat = (q.get('category') || '').slice(0, 40);
@@ -313,13 +332,20 @@ async function handle(req, res) {
       }));
     }
 
+    if (pathname === '/write-review') {
+      const popular = dbm.db.prepare(`SELECT b.slug, b.name, b.category, b.city, b.country, b.verified,
+          (SELECT ROUND(AVG(r.rating),1) FROM reviews r WHERE r.business_id=b.id AND r.hidden=0) AS avg_rating,
+          (SELECT COUNT(*) FROM reviews r WHERE r.business_id=b.id AND r.hidden=0) AS review_count
+        FROM businesses b WHERE b.status='active' ORDER BY review_count DESC, b.id DESC LIMIT 6`).all();
+      return html(res, 200, views.writeReviewPage({ user, popular }));
+    }
+
     m = pathname.match(/^\/business\/([a-z0-9-]+)\/review$/);
     if (m) {
       const b = dbm.getBusinessBySlug(m[1]);
       if (!b) return html(res, 404, views.notFound({ user }));
-      if (!user) return redirect(res, `/signup?next=${encodeURIComponent('/business/' + m[1] + '/review')}`);
-      if (b.owner_user_id === user.id) return redirect(res, `/business/${m[1]}?msg=ownBiz`);
-      const existing = dbm.myReview(b.id, user.id);
+      if (user && b.owner_user_id === user.id) return redirect(res, `/business/${m[1]}?msg=ownBiz`);
+      const existing = user ? dbm.myReview(b.id, user.id) : null;
       const qRating = Math.min(5, Math.max(1, parseInt(q.get('rating'), 10) || 0));
       return html(res, 200, views.reviewForm({
         user, b,
@@ -494,7 +520,7 @@ async function handle(req, res) {
       return html(res, 200, views.dashboard({
         user, reviews: dbm.userReviews(user.id), owned, pendingV, hidden, appeals,
         responseNeeded: dbm.reviewsNeedingOwnerResponse(user.id), ach: dbm.reviewerAchievements(user.id),
-        followAlerts, msg: q.get('msg'),
+        followAlerts, tab: q.get('tab') || 'overview', msg: q.get('msg'),
       }));
     }
 
@@ -620,6 +646,8 @@ async function handle(req, res) {
         .concat(dbm.listPlaces().cities.map(c => entry(`/city/${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, today, '0.7')))
         .concat(dbm.listPlaces().countries.map(c => entry(`/country/${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, today, '0.6')))
         .concat([entry('/terms', today, '0.3'), entry('/privacy', today, '0.3'), entry('/cookies', today, '0.3')])
+        .concat([entry('/blog', today, '0.7')])
+        .concat(blog.sitemapEntries().map(p => entry('/blog/' + p.slug, (p.updated_at || '').slice(0, 10) || undefined, '0.8')))
         .concat(biz.map(b => entry('/business/' + b.slug, (b.created_at || '').slice(0, 10) || undefined, '0.9')))
         .join('');
       return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
@@ -677,6 +705,7 @@ async function handle(req, res) {
 
     let body;
     try { body = await readBody(req); } catch { return send(res, 413, 'Payload too large'); }
+    if (blog.post({ pathname, body, user, res, html, redirect, admAllow, isImageFile, imageExt })) return;
 
     if (pathname === '/login' || pathname === '/signup') {
       if (rateLimited('auth:' + ip, 10)) return send(res, 429, 'Too many attempts. Try again in a minute.');
@@ -751,21 +780,47 @@ async function handle(req, res) {
     }
 
 
+    // Quick review: a visitor can write a review and create their account in one step.
+    if (!user) {
+      const gm = pathname.match(/^\/business\/([a-z0-9-]+)\/review$/);
+      const gb = gm && dbm.getBusinessBySlug(gm[1]);
+      if (gb) {
+        const gname = String(body.name || '').trim().slice(0, 80);
+        const gemail = String(body.email || '').trim().toLowerCase().slice(0, 120);
+        const gpw = String(body.password || '');
+        const grating = Math.min(5, Math.max(1, parseInt(body.rating, 10) || 0));
+        const gtext = String(body.body || '').trim();
+        const keep = { rating: grating, title: String(body.title || '').slice(0, 100), body: gtext.slice(0, 2000) };
+        const fail = (code, err) => html(res, code, views.reviewForm({ user: null, b: gb, existing: keep, guest: { name: gname, email: gemail }, err }));
+        const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
+        if (rateLimited('guest:' + ip, 5)) return fail(429, 'rate');
+        const minLen = parseInt(dbm.settingGet('review_min_length', 20), 10) || 20;
+        if (gtext.length < minLen) return fail(400, 'short');
+        if (!gname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gemail) || gpw.length < 8) return fail(400, 'invalid');
+        if (dbm.db.prepare('SELECT 1 FROM users WHERE email = ?').get(gemail)) return fail(409, 'taken');
+        const nu = dbm.db.prepare('INSERT INTO users (email, name, password_hash, role, created_at) VALUES (?,?,?,?,?)')
+          .run(gemail, gname, dbm.hashPassword(gpw), 'user', nowIso());
+        user = dbm.db.prepare('SELECT * FROM users WHERE id = ?').get(Number(nu.lastInsertRowid));
+        res._setCookie = `lr_sess=${encodeURIComponent(makeToken(user.id))}; Max-Age=${30 * 24 * 3600}; Path=/; HttpOnly; SameSite=Lax; Secure`;
+        dbm.audit(user, 'user.signup_via_review', 'user', user.id, gb.name);
+      }
+    }
+
     if (!user) return redirect(res, '/login');
 
     if (pathname === '/settings/profile') {
       const name = String(body.name || '').trim().slice(0, 80);
-      if (!name) return redirect(res, '/dashboard?msg=nameMissing');
+      if (!name) return redirect(res, '/dashboard?tab=settings&msg=nameMissing');
       dbm.db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, user.id);
-      return redirect(res, '/dashboard?msg=nameUpdated');
+      return redirect(res, '/dashboard?tab=settings&msg=nameUpdated');
     }
     if (pathname === '/settings/password') {
       const row = dbm.db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
       const current = String(body.current || '');
       const nextPw = String(body.next || '');
-      if (!dbm.verifyPassword(current, row.password_hash) || nextPw.length < 8) return redirect(res, '/dashboard?msg=passWrong');
+      if (!dbm.verifyPassword(current, row.password_hash) || nextPw.length < 8) return redirect(res, '/dashboard?tab=settings&msg=passWrong');
       dbm.db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(dbm.hashPassword(nextPw), user.id);
-      return redirect(res, '/dashboard?msg=passUpdated');
+      return redirect(res, '/dashboard?tab=settings&msg=passUpdated');
     }
 
     let m = pathname.match(/^\/business\/([a-z0-9-]+)\/review$/);
@@ -863,10 +918,11 @@ async function handle(req, res) {
       let websiteSafe = '';
       if (website && /^https?:\/\//i.test(website)) websiteSafe = website;
       const slug = dbm.uniqueSlug(name);
+      const ownerId = body.is_owner === 'on' ? user.id : null;
       const bid = Number(dbm.db.prepare(`INSERT INTO businesses (slug, name, category, city, country, description, website, phone, created_by, owner_user_id, created_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
-        .run(slug, name, category, city, country, description, websiteSafe, phone, user.id, user.id, nowIso()).lastInsertRowid);
-      dbm.audit(user, 'business.autoclaimed', 'business', bid, name);
+        .run(slug, name, category, city, country, description, websiteSafe, phone, user.id, ownerId, nowIso()).lastInsertRowid);
+      dbm.audit(user, ownerId ? 'business.autoclaimed' : 'business.added', 'business', bid, name);
       const lf = body.logo;
       const lext = isImageFile(lf, 1.5 * 1024 * 1024) && imageExt(lf.data, lf.mime);
       if (lext) dbm.saveBizLogo(bid, lf.data, lext);

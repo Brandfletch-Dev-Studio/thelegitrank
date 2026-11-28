@@ -1,6 +1,7 @@
 // views.js — server-rendered HTML templates
 const { t, tRaw, esc } = require('./i18n');
 const SEO = require('./seo');
+const revWord = n => (Number(n) === 1 ? 'review' : t('biz.reviews'));
 
 const CATEGORIES = ['Fashion','Electronics','Home & Living','Food & Restaurant','Beauty','Services','Education','Retail','Travel','Transport','Health','Other'];
 // Roadmap #25 — milestone badges at 10 / 50 / 100 visible reviews.
@@ -24,14 +25,13 @@ function bizCard(b) {
     <div class="biz-head">
       <div class="biz-avatar">${b.logo_path ? `<img src="/logo/${b.id}" alt="${esc(b.name)}">` : esc(b.name.slice(0, 2).toUpperCase())}</div>
       <div class="biz-tt">
-        <b>${esc(b.name)}</b>
-        ${b.verified ? '<span class="v-chip">✓ ' + t('biz.verified') + '</span>' : ''}
+        <b>${esc(b.name)}${b.verified ? '<span class="v-chip" title="' + esc(tRaw('biz.verified')) + '">✓ ' + t('biz.verified') + '</span>' : ''}</b>
         <span class="biz-loc">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</span>
       </div>
     </div>
     <div class="biz-rating">
       ${avg
-        ? `<span class="stars-a">${stars(avg)}</span> <b>${avg}</b> <span class="muted">· ${b.review_count} ${t('biz.reviews')}</span>`
+        ? `<span class="stars-a">${stars(avg)}</span> <b>${avg}</b> <span class="muted">· ${b.review_count} ${revWord(b.review_count)}</span>`
         : `<span class="muted">${t('biz.noReviews')}</span>`}
     </div>
   </a>`;
@@ -42,20 +42,26 @@ function layout({ title, content, user, hero = false, seo }) {
   <nav aria-label="Main">
     <div class="wrap nav-inner">
       <a class="logo" href="/">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#0B7A4B"/><path d="M8.6 12.2l2.2 2.2 4.6-4.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>The Legit Rank</span>
       </a>
       <div class="nav-links">
         <a href="/search">${t('nav.browse')}</a>
+        <a href="/blog">${t('nav.blog')}</a>
         <a href="/businesses/new">${t('nav.add')}</a>
+        <a class="nav-write" href="/write-review">${t('nav.write')}</a>
       </div>
       <div class="nav-cta">
-        ${user ? `<a class="nav-user" href="/dashboard" title="${esc(user.name)}">${esc(user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</a>` : ''}
+        ${user ? `<a class="nav-user" href="/dashboard" title="${esc(user.name)}">${esc(user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</a>` : `<a class="nav-login" href="/login">${t('nav.login')}</a><a class="btn-nav" href="/signup">${t('nav.signup')}</a>`}
+        ${user && user.role === 'admin' ? `<a class="nav-admin" href="/admin">Admin</a>` : ''}
         <button class="burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </nav>
   <div class="menu" id="menu">
     <a href="/search">${t('nav.check')}</a>
+    <a class="menu-hl" href="/write-review">${t('nav.write')}</a>
+    <a href="/blog">${t('nav.blog')}</a>
     <a href="/businesses/new">${t('nav.add')}</a>
     <a href="/dashboard">${t('nav.account')}</a>
     ${user && user.role === 'admin' ? `<a href="/admin">${t('nav.admin')}</a>` : ''}
@@ -74,7 +80,7 @@ ${SEO.head(Object.assign({ title }, seo || {}))}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z' fill='%2300A86B'/%3E%3Cpath d='M8.6 12.2l2.2 2.2 4.6-4.6' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="${hero ? 'has-hero' : ''}">
@@ -92,6 +98,7 @@ ${content}
       ${CATEGORIES.map(c => `<a href="/category/${c.toLowerCase().replace(/[^a-z0-9]+/g, '-')}">${esc(c)}</a>`).join('')}
     </div>
     © ${new Date().getFullYear()} The Legit Rank ·
+    <a class="foot-link" href="/blog">Blog</a> ·
     <a class="foot-link" href="/terms">Terms</a> ·
     <a class="foot-link" href="/privacy">Privacy</a> ·
     <a class="foot-link" href="/cookies">Cookies</a>
@@ -125,7 +132,10 @@ function flash(msg) {
 }
 
 // ---------- HOME ----------
-function home({ user, stats, top, trending = [], msg }) {
+function home({ user, stats, top, trending = [], postsHtml = '', catCounts = {}, msg }) {
+  const topIds = new Set(top.map(b => b.id));
+  const trendOnly = trending.filter(b => !topIds.has(b.id));
+  const showStats = stats.businesses >= 10 && stats.reviews >= 10;
   const seo = {
     title: 'The Legit Rank — Real reviews of African businesses',
     desc: `Check a business before you pay. ${stats.businesses} African business${stats.businesses === 1 ? '' : 'es'}, ${stats.reviews} buyer review${stats.reviews === 1 ? '' : 's'} and ${stats.verified} verified seller${stats.verified === 1 ? '' : 's'}, with honest ratings you can trust.`,
@@ -134,43 +144,72 @@ function home({ user, stats, top, trending = [], msg }) {
   };
   return layout({ title: 'The Legit Rank — The truth before you buy', user, hero: true, seo, content: `
   ${flash(msg || '')}
-  <header>
+  <header class="hero-wrap">
     <div class="wrap hero">
-      <div>
-        <h1>${t('home.h1a')}<br><span class="hl">${t('home.h1b')}</span></h1>
-        <p class="lead">${t('home.lead')}</p>
-        <form class="search-hero" action="/search" method="get">
-          <input type="search" name="q" placeholder="${esc(tRaw('home.searchLabel'))}…" aria-label="Search business">
-          <button class="btn btn-green" type="submit">${t('common.search')} →</button>
-        </form>
-        <p class="hero-note"><span class="dot"></span>${t('home.freeNote')}</p>
+      <div class="hero-main">
+        <h1>${t('home.h1a')}<span class="hl">${t('home.h1b')}</span></h1>
+        <div class="search-wrap">
+          <form class="search-hero" action="/search" method="get" role="search">
+            <input type="search" name="q" placeholder="${esc(tRaw('home.searchLabel'))}…" aria-label="Search business" autocomplete="off" data-suggest role="combobox" aria-expanded="false" aria-controls="suggest">
+            <button class="btn btn-green" type="submit">${t('common.search')}</button>
+          </form>
+          <div class="suggest" id="suggest" role="listbox" hidden></div>
+        </div>
+        <p class="hero-note"><span class="dot"></span>${t('home.freeNote')} <a class="hero-write" href="/write-review">${t('home.writeLink')}</a></p>
+      </div>
+      <div class="tickets-wrap">
+        <div class="tickets" role="list" aria-label="The three verdicts we give">
+          <div class="ticket t-legit" role="listitem"><div class="stub"><span class="stamp">LEGIT</span></div><div class="tk-body"><b>Looks legit</b><p>Buyers agree, the seller replies, and the details check out.</p></div></div>
+          <div class="ticket t-caution" role="listitem"><div class="stub"><span class="stamp">CAUTION</span></div><div class="tk-body"><b>Proceed with caution</b><p>Reviews are mixed, or complaints go unanswered.</p></div></div>
+          <div class="ticket t-scam" role="listitem"><div class="stub"><span class="stamp">SCAM</span></div><div class="tk-body"><b>Scam alert</b><p>Reports are confirmed and backed by evidence.</p></div></div>
+        </div>
+        <a class="tickets-link" href="/blog">Read the latest scam checks →</a>
       </div>
     </div>
   </header>
 
-  <div class="stats">
+  <section class="cats-sec">
+    <div class="wrap">
+      <h2 class="sec">${t('nav.byCategory')}</h2>
+      <div class="cat-grid">${CATEGORIES.slice().sort((x, y) => (catCounts[y] || 0) - (catCounts[x] || 0)).map(c => {
+        const n = catCounts[c] || 0;
+        return `<a class="cat-tile" href="/category/${c.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"><b>${esc(c)}</b>${n ? `<span>${n}</span>` : ''}</a>`;
+      }).join('')}</div>
+    </div>
+  </section>
+
+  ${showStats ? `<div class="stats">
     <div class="wrap stat-grid">
       <div class="stat"><b>${stats.businesses}</b><span>${t('home.statBusinesses')}</span></div>
       <div class="stat"><b>${stats.reviews}</b><span>${t('home.statReviews')}</span></div>
       <div class="stat"><b>${stats.verified}</b><span>${t('home.statVerified')}</span></div>
     </div>
-  </div>
+  </div>` : ''}
 
   <section class="steps">
     <div class="wrap">
       <span class="kicker">${t('home.topRated')}</span>
       <h2 class="sec">${t('home.topRated')}</h2>
       <p class="sec-sub">${t('home.topRatedSub')}</p>
-      <div class="grid3">${top.map(bizCard).join('')}</div>
-      <p class="center"><a class="btn btn-outline" href="/search">${t('common.search')} →</a></p>
+      ${top.length ? `<div class="grid3">${top.map(bizCard).join('')}</div>
+      <p><a class="btn btn-outline" href="/search">${t('nav.browse')} →</a></p>`
+        : `<div class="empty"><p class="muted">No businesses are listed yet. Add the first one so buyers can review it.</p><a class="btn btn-green" href="/businesses/new">${t('nav.add')} →</a></div>`}
     </div>
   </section>
 
-  ${trending.length ? `<section class="steps"><div class="wrap">
+  ${trendOnly.length ? `<section class="steps"><div class="wrap">
     <span class="kicker">Popular this week</span>
     <h2 class="sec">Trending this week</h2>
     <p class="sec-sub">Businesses getting the most new reviews in the last 7 days.</p>
-    <div class="grid3">${trending.map(bizCard).join('')}</div>
+    <div class="grid3">${trendOnly.map(bizCard).join('')}</div>
+  </div></section>` : ''}
+
+  ${postsHtml ? `<section class="steps"><div class="wrap">
+    <span class="kicker">Blog</span>
+    <h2 class="sec">Is it legit? Latest checks</h2>
+    <p class="sec-sub">Scam checks, honest reviews and business profiles.</p>
+    <div class="blog-grid">${postsHtml}</div>
+    <p class="center"><a class="btn btn-outline" href="/blog">All articles →</a></p>
   </div></section>` : ''}
 
   <section class="badge-strip">
@@ -179,23 +218,25 @@ function home({ user, stats, top, trending = [], msg }) {
       <h2 class="sec">${t('home.howTitle')}</h2>
       <p class="sec-sub">${t('home.howSub')}</p>
       <div class="grid3">
-        <div class="b-item"><h3>1 · ${t('home.step1t')}</h3><p>${t('home.step1b')}</p></div>
-        <div class="b-item"><h3>2 · ${t('home.step2t')}</h3><p>${t('home.step2b')}</p></div>
-        <div class="b-item"><h3>3 · ${t('home.step3t')}</h3><p>${t('home.step3b')}</p></div>
+        <div class="b-item"><span class="num">1</span><h3>${t('home.step1t')}</h3><p>${t('home.step1b')}</p></div>
+        <div class="b-item"><span class="num">2</span><h3>${t('home.step2t')}</h3><p>${t('home.step2b')}</p></div>
+        <div class="b-item"><span class="num">3</span><h3>${t('home.step3t')}</h3><p>${t('home.step3b')}</p></div>
       </div>
     </div>
   </section>
 
   <section class="steps">
-    <div class="wrap">
-      <span class="kicker">${t('home.bizKicker')}</span>
-      <h2 class="sec">${t('home.bizTitle')}</h2>
-      <p class="sec-sub">${t('home.bizSub')}</p>
-      <div class="grid3">
-        <div class="card"><h3>${t('home.biz1t')}</h3><p>${t('home.biz1b')}</p></div>
-        <div class="card"><h3>${t('home.biz2t')}</h3><p>${t('home.biz2b')}</p></div>
-        <div class="card"><h3>${t('home.biz3t')}</h3><p>${t('home.biz3b')}</p></div>
+    <div class="wrap pitch">
+      <div class="pitch-head">
+        <h2 class="sec">${t('home.bizTitle')}</h2>
+        <p class="sec-sub">${t('home.bizSub')}</p>
+        <a class="btn btn-green" href="/businesses/new">${t('nav.add')} →</a>
       </div>
+      <ul class="pitch-list">
+        <li><h3>${t('home.biz1t')}</h3><p>${t('home.biz1b')}</p></li>
+        <li><h3>${t('home.biz2t')}</h3><p>${t('home.biz2b')}</p></li>
+        <li><h3>${t('home.biz3t')}</h3><p>${t('home.biz3b')}</p></li>
+      </ul>
     </div>
   </section>
 
@@ -374,7 +415,7 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
     ? (alreadyReviewed
         ? `<a class="btn btn-green" href="/business/${esc(b.slug)}/review">${t('biz.editReview')} →</a>`
         : `<a class="btn btn-green" href="/business/${esc(b.slug)}/review">${t('biz.writeReview')} →</a>`)
-    : `<a class="btn btn-green" href="/signup?next=${encodeURIComponent('/business/' + b.slug + '/review')}">${t('biz.writeReview')} →</a>`;
+    : `<a class="btn btn-green" href="/business/${esc(b.slug)}/review">${t('biz.writeReview')} →</a>`;
 
   // Roadmap #24 — follow a business: plain form POST, toggles follow state.
   const followCta = user
@@ -443,46 +484,43 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
   return layout({ title: `${b.name} — Reviews — The Legit Rank`, user, seo, content: `
   ${flash(msg || '')}
   <section class="biz-hero">
-    <div class="wrap">
-      <div class="biz-hero-top">
+    <div class="wrap bh-grid">
+      <div class="bh-id">
         <div class="biz-avatar big">${b.logo_path ? `<img src="/logo/${b.id}" alt="${esc(b.name)}">` : esc(b.name.slice(0, 2).toUpperCase())}</div>
-        <div>
+        <div class="bh-text">
           <h1>${esc(b.name)}</h1>
-          <p class="muted">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</p>
-          ${b.verified
-            ? `<span class="v-chip big">✓ ${t('biz.verified')}</span><p class="v-note">${t('biz.verifiedNote')}</p>`
-            : `<span class="nv-chip">${t('biz.notVerified')}</span>`}
-          ${(tags && tags.length) ? `
-          <div class="sent-tags">
-            <span class="sent-head muted">${t('biz.sentHead')}:</span>
-            ${tags.map(tg => `<span class="sent-tag${tg.key === 'scam' ? ' warn' : ''}">${tg.key === 'scam' ? '⚠' : '✓'} ${t('tag.' + tg.key)} · ${tg.count}</span>`).join('')}
-          </div>` : ''}
-          ${(kw && kw.length) ? `
-          <div class="kw-cloud">
-            <span class="sent-head muted">${t('biz.kwHead')}:</span>
-            ${kw.map(k => `<a class="kw-chip" href="/search?q=${encodeURIComponent(k.word)}" style="font-size:${kwChipSize(k.count, kw[0].count)}rem">${esc(k.word)} <b>${k.count}</b></a>`).join('')}
-          </div>` : ''}
-          ${milestoneRow}
+          <p class="muted bh-meta">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</p>
+          <p class="bh-badges">${b.verified
+            ? `<span class="v-chip big" title="${esc(tRaw('biz.verifiedNote'))}">✓ ${t('biz.verified')}</span>`
+            : `<span class="nv-chip">${t('biz.notVerified')}</span>`}</p>
+          ${b.description ? `<p class="biz-desc">${esc(b.description)}</p>` : ''}
+          ${(b.website || b.phone) ? `
+            <p class="biz-meta muted">
+              ${b.website ? `<a href="${esc(b.website)}" rel="nofollow noopener" target="_blank">${esc(b.website)}</a>` : ''}
+              ${b.website && b.phone ? ' · ' : ''}
+              ${b.phone ? esc(b.phone) : ''}
+            </p>` : ''}
         </div>
       </div>
-      <div class="biz-hero-cta">
+      <aside class="bh-card">
         ${b.avg_rating
-          ? `<div class="biz-score"><span class="stars-a big">${stars(b.avg_rating)}</span> <b>${b.avg_rating}</b> · ${total} ${t('biz.reviews')}</div>`
-          : `<div class="biz-score muted">${t('biz.noReviews')}</div>`}
-        ${cta}
-        ${canEdit ? `<a class="btn-mini" href="/business/${esc(b.slug)}/manage">${t('mg.manage')}</a>` : ''}
-        ${followCta} ${ownerBar}
-        ${shareRow}
-        ${inviteRow}
-      </div>
-      ${b.description ? `<p class="biz-desc">${esc(b.description)}</p>` : ''}
-      ${(b.website || b.phone) ? `
-        <p class="biz-meta muted">
-          ${b.website ? `<a href="${esc(b.website)}" rel="nofollow noopener" target="_blank">${esc(b.website)}</a>` : ''}
-          ${b.website && b.phone ? ' · ' : ''}
-          ${b.phone ? esc(b.phone) : ''}
-        </p>` : ''}
+          ? `<div class="bh-score"><b>${b.avg_rating}</b><div><span class="stars-a big">${stars(b.avg_rating)}</span><small>${total} ${revWord(total)}</small></div></div>`
+          : `<div class="bh-score none"><div><b class="bh-first">${t('biz.noReviews')}</b></div></div>`}
+        <div class="bh-actions">
+          ${cta}
+          ${followCta}
+          ${canEdit ? `<a class="btn-mini" href="/business/${esc(b.slug)}/manage">${t('mg.manage')}</a>` : ''}
+          <details class="pop"><summary class="btn-mini">${t('biz.share')}</summary><div class="pop-body">${shareRow}${inviteRow}</div></details>
+          ${ownerBar ? `<details class="pop"><summary class="btn-mini" aria-label="More">⋯</summary><div class="pop-body pop-links">${ownerBar}</div></details>` : ''}
+        </div>
+      </aside>
     </div>
+    ${((tags && tags.length) || (kw && kw.length) || milestoneRow) ? `
+    <div class="wrap bh-facts">
+      ${(tags && tags.length) ? `<div class="sent-tags">${tags.map(tg => `<span class="sent-tag${tg.key === 'scam' ? ' warn' : ''}">${tg.key === 'scam' ? '⚠' : '✓'} ${t('tag.' + tg.key)} · ${tg.count}</span>`).join('')}</div>` : ''}
+      ${(kw && kw.length) ? `<div class="kw-cloud"><span class="sent-head muted">${t('biz.kwHead')}:</span>${kw.map(k => `<a class="kw-chip" href="/search?q=${encodeURIComponent(k.word)}" style="font-size:${kwChipSize(k.count, kw[0].count)}rem">${esc(k.word)} <b>${k.count}</b></a>`).join('')}</div>` : ''}
+      ${milestoneRow}
+    </div>` : ''}
   </section>
 
   <section class="feedback-band">
@@ -497,7 +535,7 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
           <button class="fstar" type="button" aria-label="4 stars">★</button>
           <button class="fstar" type="button" aria-label="5 stars">★</button>
         </div>
-        <a class="btn btn-green" href="${user ? `/business/${esc(b.slug)}/review` : `/signup?next=${encodeURIComponent('/business/' + b.slug + '/review')}`}">${t('biz.writeReview')} →</a>
+        <a class="btn btn-green" href="${user ? `/business/${esc(b.slug)}/review` : `/business/${esc(b.slug)}/review`}">${t('biz.writeReview')} →</a>
       </div>
       <div class="fb-stat">
         ${total
@@ -530,33 +568,59 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
 }
 
 // ---------- REVIEW FORM ----------
-function reviewForm({ user, b, existing }) {
+function writeReviewPage({ user, popular = [] }) {
+  const rows = popular.map(b => `<a class="wr-row" href="/business/${esc(b.slug)}/review">
+      <span class="sg-av">${esc(b.name.slice(0, 2).toUpperCase())}</span>
+      <span class="sg-tx"><b>${esc(b.name)}</b><small>${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</small></span>
+      <span class="sg-rt">${b.review_count ? '★ ' + b.avg_rating + ' (' + b.review_count + ')' : 'Be the first'}</span>
+    </a>`).join('');
+  return layout({
+    user,
+    seo: { title: 'Write a review — The Legit Rank', desc: 'Find a business and share your experience so other buyers can pay with confidence.', path: '/write-review', noindex: true },
+    content: `<section class="wr-hero"><div class="wrap wr-wrap">
+      <h1>${t('wr.h1')}</h1>
+      <p class="wr-sub">${t('wr.sub')}</p>
+      <div class="search-wrap">
+        <form class="search-hero wr-search" action="/search" method="get" role="search">
+          <input type="search" name="q" placeholder="${esc(tRaw('wr.placeholder'))}" aria-label="Business name" autocomplete="off" data-suggest data-to="review" role="combobox" aria-expanded="false" aria-controls="suggest" autofocus>
+          <button class="btn btn-green" type="submit">${t('common.search')}</button>
+        </form>
+        <div class="suggest" id="suggest" role="listbox" hidden></div>
+      </div>
+      <p class="wr-add">${t('wr.cant')} <a href="/businesses/new">${t('wr.addIt')}</a></p>
+    </div></section>
+    ${rows ? `<section class="wrap wr-list"><h2>${t('wr.popular')}</h2><div class="wr-rows">${rows}</div></section>` : ''}`,
+  });
+}
+
+function reviewForm({ user, b, existing, guest, err }) {
   const r = existing || { rating: 5, title: '', body: '' };
+  const isEdit = !!(existing && existing.id);
   const cur = ['', '', '', '', ''].map((_, i) => `<button type="button" class="star-btn ${i + 1 <= r.rating ? 'on' : ''}" data-v="${i + 1}" aria-label="${i + 1} star">★</button>`).join('');
   const seo = {
-    title: `${existing ? 'Update your review of' : 'Write a review for'} ${b.name} — ${b.city}`,
+    title: `${isEdit ? 'Update your review of' : 'Write a review for'} ${b.name} — ${b.city}`,
     desc: `Share your experience with ${b.name} in ${b.city}, ${b.country}. Real buyer reviews help people across Africa buy with confidence.`,
     path: `/business/${b.slug}/review`,
     noindex: true,
     jsonLd: [SEO.breadcrumbLd([
       { name: 'Home', path: '/' },
       { name: b.name, path: `/business/${b.slug}` },
-      { name: existing ? 'Update review' : 'Write review', path: `/business/${b.slug}/review` },
+      { name: isEdit ? 'Update review' : 'Write review', path: `/business/${b.slug}/review` },
     ])],
   };
-  return layout({ title: `${existing ? 'Update' : 'Write'} review — ${b.name}`, user, seo, content: `
+  return layout({ title: `${isEdit ? 'Update' : 'Write'} review — ${b.name}`, user, seo, content: `
   <section class="rv-hero">
     <div class="wrap narrow">
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href="/">Home</a><span>/</span>
         <a href="/search?category=${encodeURIComponent(b.category || '')}">${esc(b.category || 'Browse')}</a><span>/</span>
         <a href="/business/${esc(b.slug)}">${esc(b.name)}</a><span>/</span>
-        <b>${existing ? 'Update review' : 'Write review'}</b>
+        <b>${isEdit ? 'Update review' : 'Write review'}</b>
       </nav>
       <div class="rv-hero-top">
         <div class="biz-avatar big">${b.logo_path ? `<img src="/logo/${b.id}" alt="${esc(b.name)} logo">` : esc(b.name.slice(0, 2).toUpperCase())}</div>
         <div class="rv-hero-copy">
-          <h1>${t(existing ? 'rev.heroEdit' : 'rev.hero')} <span class="rv-hero-name">${esc(b.name)}</span></h1>
+          <h1>${t(isEdit ? 'rev.heroEdit' : 'rev.hero')} <span class="rv-hero-name">${esc(b.name)}</span></h1>
           <p class="rv-hero-meta">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</p>
           ${b.review_count
             ? `<p class="rv-hero-score"><span class="stars-a">${stars(b.avg_rating)}</span> <b>${b.avg_rating}</b><span class="rv-of">/5</span> · ${b.review_count} ${t(b.review_count === 1 ? 'rev.reviewOne' : 'rev.reviewsWord')}</p>`
@@ -568,6 +632,7 @@ function reviewForm({ user, b, existing }) {
   <section class="page-head rv-head">
     <div class="wrap narrow">
       <p class="sec-sub muted">${t('rev.rules')}</p>
+      ${err ? `<div class="form-err">${err === 'taken' ? `${t('auth.emailTaken')} <a href="/login?next=${encodeURIComponent('/business/' + b.slug + '/review')}">${t('rev.acctLogin')}</a>` : err === 'short' ? t('rev.errShort') : err === 'rate' ? t('rev.errRate') : t('rev.errInvalid')}</div>` : ''}
       <form class="form" method="post" action="/business/${esc(b.slug)}/review" enctype="multipart/form-data">
         <input type="hidden" name="rating" id="ratingVal" value="${r.rating}">
         <div class="f-row"><label>${t('rev.rating')}</label><div class="stars-input">${cur}</div></div>
@@ -577,6 +642,14 @@ function reviewForm({ user, b, existing }) {
         <p class="tiny muted">${t('rev.photoHelp')}</p></div>
         <div class="f-row"><label for="rc">${t('rev.receipt')}</label><input id="rc" name="receipt" type="file" accept="image/png,image/jpeg,image/webp">
         <p class="tiny muted">${t('rev.receiptHelp')}</p></div>
+${!user ? `
+        <div class="rv-account">
+          <h3>${t('rev.acctTitle')}</h3>
+          <p class="tiny muted">${t('rev.acctSub')} <a href="/login?next=${encodeURIComponent('/business/' + b.slug + '/review')}">${t('rev.acctLogin')}</a></p>
+          <div class="f-row"><label for="gn">${t('auth.name')}</label><input id="gn" name="name" required maxlength="80" autocomplete="name" value="${esc((guest || {}).name || '')}"></div>
+          <div class="f-row"><label for="ge">${t('auth.email')}</label><input id="ge" name="email" type="email" required maxlength="120" autocomplete="email" value="${esc((guest || {}).email || '')}"></div>
+          <div class="f-row"><label for="gp">${t('auth.password')}</label><input id="gp" name="password" type="password" required minlength="8" autocomplete="new-password"><p class="tiny muted">${t('rev.acctPw')}</p></div>
+        </div>` : ''}
         <div class="f-actions"><button class="btn btn-green" type="submit">${t('rev.submit')} →</button>
         <a class="btn btn-ghost" href="/business/${esc(b.slug)}">${t('common.cancel')}</a></div>
       </form>
@@ -670,23 +743,40 @@ function addBizPage({ user, err, values, added, dups }) {
   <section class="page-head"><div class="wrap narrow">
     <h1 class="sec">${t('add.title')}</h1>
     <p class="sec-sub muted">${t('add.sub')}</p>
-    <form class="form" method="post" action="/businesses/new" enctype="multipart/form-data">
+    <ol class="stepper" id="stepBar" aria-label="Progress">
+      <li class="on">1. ${t('add.step1')}</li><li>2. ${t('add.step2')}</li><li>3. ${t('add.step3')}</li>
+    </ol>
+    <form class="form step-form" id="addBizForm" method="post" action="/businesses/new" enctype="multipart/form-data" data-start="${err === 'dup' ? 3 : 1}">
       ${errBox}
-      ${dupBox}
-      <div class="f-row"><label for="bn">${t('add.name')}</label><input id="bn" name="name" required maxlength="100" value="${esc(v.name || added || '')}"></div>
-      <div class="f-row"><label for="bc">${t('add.category')}</label><select id="bc" name="category">${catOpts}</select></div>
-      <div class="f2">
-        <div class="f-row"><label for="bci">${t('add.city')}</label><input id="bci" name="city" required maxlength="60" value="${esc(v.city || '')}"></div>
-        <div class="f-row"><label for="bco">${t('add.country')}</label><select id="bco" name="country">${ctyOpts}</select></div>
+      <fieldset class="step" data-step="1">
+        <div class="f-row"><label for="bn">${t('add.name')}</label><input id="bn" name="name" required maxlength="100" value="${esc(v.name || added || '')}"></div>
+        <div class="f-row"><label for="bc">${t('add.category')}</label><select id="bc" name="category">${catOpts}</select></div>
+        <div class="f2">
+          <div class="f-row"><label for="bci">${t('add.city')}</label><input id="bci" name="city" required maxlength="60" value="${esc(v.city || '')}"></div>
+          <div class="f-row"><label for="bco">${t('add.country')}</label><select id="bco" name="country">${ctyOpts}</select></div>
+        </div>
+      </fieldset>
+      <fieldset class="step" data-step="2">
+        <div class="f-row"><label for="bd">${t('add.desc')}</label><textarea id="bd" name="description" rows="3" maxlength="500" placeholder="${esc(tRaw('add.descPh'))}">${esc(v.description || '')}</textarea></div>
+        <div class="f2">
+          <div class="f-row"><label for="bw">${t('add.website')}</label><input id="bw" name="website" maxlength="200" value="${esc(v.website || '')}" placeholder="https://…"></div>
+          <div class="f-row"><label for="bp">${t('add.phone')}</label><input id="bp" name="phone" maxlength="30" value="${esc(v.phone || '')}"></div>
+        </div>
+        <div class="f-row"><label for="bl">${t('add.logo')}</label><input id="bl" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="tiny muted">${t('add.logoHelp')}</p></div>
+      </fieldset>
+      <fieldset class="step" data-step="3">
+        <h2 class="dash-h">${t('add.summary')}</h2>
+        <dl class="summary" id="addSummary"></dl>
+        ${dupBox}
+        <label class="confirm-row"><input type="checkbox" name="is_owner" ${v.is_owner === 'on' ? 'checked' : ''}> ${t('add.isOwner')}</label>
+        <p class="tiny muted">${t('add.isOwnerHelp')}</p>
+      </fieldset>
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost js-only" data-back>← ${t('add.back')}</button>
+        <button type="button" class="btn btn-green js-only" data-next>${t('add.next')} →</button>
+        <button class="btn btn-green" type="submit" data-submit>${t('add.submit')} →</button>
       </div>
-      <div class="f-row"><label for="bd">${t('add.desc')}</label><textarea id="bd" name="description" rows="3" maxlength="500" placeholder="${esc(tRaw('add.descPh'))}">${esc(v.description || '')}</textarea></div>
-      <div class="f2">
-        <div class="f-row"><label for="bw">${t('add.website')}</label><input id="bw" name="website" maxlength="200" value="${esc(v.website || '')}" placeholder="https://…"></div>
-        <div class="f-row"><label for="bp">${t('add.phone')}</label><input id="bp" name="phone" maxlength="30" value="${esc(v.phone || '')}"></div>
-      </div>
-      <div class="f-row"><label for="bl">${t('add.logo')}</label><input id="bl" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
-      <p class="tiny muted">${t('add.logoHelp')}</p></div>
-      <button class="btn btn-green w100" type="submit">${t('add.submit')} →</button>
     </form>
   </div></section>` });
 }
@@ -708,7 +798,7 @@ function claimPage({ user, b, err }) {
 }
 
 // ---------- DASHBOARD ----------
-function dashboard({ user, reviews, owned, pendingV, hidden, appeals, responseNeeded = [], ach = { reviewCount: 0, vpCount: 0, topReviewer: false, verifiedBuyer: false }, followAlerts = [], msg }) {
+function dashboard({ user, reviews, owned, pendingV, hidden, appeals, responseNeeded = [], ach = { reviewCount: 0, vpCount: 0, topReviewer: false, verifiedBuyer: false }, followAlerts = [], tab = 'overview', msg }) {
   const initials = esc((user.name || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase());
   const since = new Date(user.created_at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
   const verifiedCount = owned.filter(b => b.verified).length;
@@ -753,6 +843,90 @@ function dashboard({ user, reviews, owned, pendingV, hidden, appeals, responseNe
       </div>
     </div>`).join('');
 
+  const tabs = [
+    ['overview', t('dash.tabOverview'), responseNeeded.length + followAlerts.length],
+    ['reviews', t('dash.tabReviews'), reviews.length],
+    ['businesses', t('dash.tabBiz'), owned.length],
+    ['settings', t('dash.tabSettings'), 0],
+  ];
+  const cur = tabs.some(x => x[0] === tab) ? tab : 'overview';
+  const tabNav = `<nav class="dash-tabs" aria-label="Account sections">${tabs.map(([id, label, n]) =>
+    `<a class="dash-tab ${id === cur ? 'on' : ''}" ${id === cur ? 'aria-current="page"' : ''} href="/dashboard?tab=${id}">${label}${n ? ` <span class="dash-badge">${n}</span>` : ''}</a>`).join('')}</nav>`;
+
+  const hiddenHtml = hidden.length ? `
+    <h2 class="dash-h">${t('dash.hiddenTitle')}</h2>
+    ${hidden.map(r => {
+      const ap = appeals[r.id];
+      return `
+      <div class="card row-card col">
+        <div class="rev-me-top">
+          <b><a href="/business/${esc(r.biz_slug)}">${esc(r.biz_name)}</a></b>
+          <span class="stars-a">${stars(r.rating)}</span>
+          <span class="p-chip">${t('dash.hiddenChip')}</span>
+        </div>
+        <p class="small muted">${esc((r.body || '').slice(0, 140))}</p>
+        ${r.hidden_reason ? `<p class="small muted">${t('dash.hiddenReason')}: ${esc(r.hidden_reason)}</p>` : ''}
+        ${ap ? `<span class="nv-chip">${t('dash.appealState')}: ${esc(ap.status)}</span>`
+             : `<form method="post" action="/appeal/${r.id}" class="form resp-form">
+                  <textarea name="reason" rows="2" required maxlength="500" placeholder="${esc(tRaw('dash.appealPh'))}"></textarea>
+                  <button class="btn-mini btn-mini-g" type="submit">${t('dash.appeal')} →</button>
+                </form>`}
+      </div>`;
+    }).join('')}` : '';
+
+  const needsHtml = responseNeeded.length ? `
+    <section class="card col" role="status" aria-live="polite">
+      <h2 class="dash-h">${t('dash.needsResponse')} (${responseNeeded.length})</h2>
+      ${responseNeeded.map(r => `<div class="row-card">
+        <div><b>${esc(r.biz_name)}</b> · <span class="stars-a">${stars(r.rating)}</span>
+          <p class="small muted">${esc(r.title || (r.body || '').slice(0, 120))}</p></div>
+        <a class="btn-mini btn-mini-g" href="/business/${esc(r.biz_slug)}/manage">${t('dash.respondNow')} →</a>
+      </div>`).join('')}
+    </section>` : '';
+  const followHtml = followAlerts.length ? `
+    <section class="card col" role="status" aria-live="polite">
+      <h2 class="dash-h">${t('dash.followAlerts')}</h2>
+      ${followAlerts.map(f => `
+      <div class="row-card">
+        <div><b><a href="/business/${esc(f.slug)}">${esc(f.name)}</a></b> · ${esc(f.city)}
+          <p class="small muted">${f.new_count} ${t('dash.newReviews')}</p></div>
+        <a class="btn-mini btn-mini-g" href="/business/${esc(f.slug)}">${t('dash.readNow')} →</a>
+      </div>`).join('')}
+    </section>` : '';
+
+  const panes = {
+    overview: `
+    <div class="dash-quick">
+      <a class="card quick-card" href="/search"><b>${t('dash.qFind')}</b><span class="muted small">${t('dash.qFindSub')}</span></a>
+      <a class="card quick-card" href="/businesses/new"><b>${t('dash.addBiz')}</b><span class="muted small">${t('dash.qAddSub')}</span></a>
+      <a class="card quick-card" href="/blog"><b>${t('dash.qBlog')}</b><span class="muted small">${t('dash.qBlogSub')}</span></a>
+    </div>
+    ${needsHtml}${followHtml}
+    ${(!needsHtml && !followHtml) ? `<div class="empty"><p class="muted">${t('dash.caughtUp')}</p></div>` : ''}`,
+    reviews: `
+    <h2 class="dash-h">${t('dash.myReviews')}</h2>
+    ${reviews.length ? revRows : `<div class="empty"><p class="muted">${t('dash.noReviews')}</p><a class="btn-mini btn-mini-g" href="/search">${t('nav.browse')} →</a></div>`}
+    ${hiddenHtml}`,
+    businesses: `
+    <h2 class="dash-h">${t('dash.myBusinesses')}</h2>
+    ${owned.length ? bizRows : `<div class="empty"><p class="muted">${t('dash.noBusinesses')}</p></div>`}
+    <p><a class="btn-mini btn-mini-g" href="/businesses/new">${t('dash.addBiz')} →</a></p>`,
+    settings: `
+    <h2 class="dash-h">${t('dash.settings')}</h2>
+    <div class="settings-grid">
+      <form method="post" action="/settings/profile" class="card form form-compact">
+        <div class="f-row"><label for="dn">${t('dash.displayName')}</label><input id="dn" name="name" required maxlength="80" value="${esc(user.name)}"></div>
+        <button class="btn btn-green" type="submit">${t('dash.save')}</button>
+      </form>
+      <form method="post" action="/settings/password" class="card form form-compact">
+        <div class="f-row"><label for="cp">${t('dash.currentPass')}</label><input id="cp" name="current" type="password" required autocomplete="current-password"></div>
+        <div class="f-row"><label for="np">${t('dash.newPass')}</label><input id="np" name="next" type="password" required minlength="8" autocomplete="new-password"></div>
+        <button class="btn btn-green" type="submit">${t('dash.updatePass')}</button>
+      </form>
+    </div>
+    <form method="post" action="/logout" class="dash-logout"><button class="btn-mini btn-mini-dark" type="submit">${t('nav.logout')}</button></form>`,
+  };
+
   return layout({ title: 'My account — The Legit Rank', user, seo: { desc: 'Your The Legit Rank account: reviews, businesses and settings.', path: '/dashboard', noindex: true }, content: `
   <section class="dash-hero">
     <div class="wrap dash-top">
@@ -773,63 +947,9 @@ function dashboard({ user, reviews, owned, pendingV, hidden, appeals, responseNe
     </div>
   </section>
   <section class="pad"><div class="wrap">
+    ${tabNav}
     ${flash(msg || '')}
-    ${responseNeeded.length ? `
-    <section class="card col" role="status" aria-live="polite">
-      <h2 class="dash-h">${t('dash.needsResponse')} (${responseNeeded.length})</h2>
-      ${responseNeeded.map(r => `<div class="row-card">
-        <div><b>${esc(r.biz_name)}</b> · <span class="stars-a">${stars(r.rating)}</span>
-          <p class="small muted">${esc(r.title || (r.body || '').slice(0, 120))}</p></div>
-        <a class="btn-mini btn-mini-g" href="/business/${esc(r.biz_slug)}/manage">${t('dash.respondNow')} →</a>
-      </div>`).join('')}
-    </section>` : ''}
-    ${followAlerts.length ? `
-    <section class="card col" role="status" aria-live="polite">
-      <h2 class="dash-h">${t('dash.followAlerts')}</h2>
-      ${followAlerts.map(f => `
-      <div class="row-card">
-        <div><b><a href="/business/${esc(f.slug)}">${esc(f.name)}</a></b> · ${esc(f.city)}
-          <p class="small muted">${f.new_count} ${t('dash.newReviews')}</p></div>
-        <a class="btn-mini btn-mini-g" href="/business/${esc(f.slug)}">${t('dash.readNow')} →</a>
-      </div>`).join('')}
-    </section>` : ''}
-    <h2 class="dash-h">${t('dash.myReviews')}</h2>
-    ${reviews.length ? revRows : `<div class="empty"><p class="muted">${t('dash.noReviews')}</p><a class="btn-mini btn-mini-g" href="/search">${t('nav.browse')} →</a></div>`}
-    ${hidden.length ? `
-    <h2 class="dash-h">${t('dash.hiddenTitle')}</h2>
-    ${hidden.map(r => {
-      const ap = appeals[r.id];
-      return `
-      <div class="card row-card col">
-        <div class="rev-me-top">
-          <b><a href="/business/${esc(r.biz_slug)}">${esc(r.biz_name)}</a></b>
-          <span class="stars-a">${stars(r.rating)}</span>
-          <span class="p-chip">${t('dash.hiddenChip')}</span>
-        </div>
-        <p class="small muted">${esc((r.body || '').slice(0, 140))}</p>
-        ${r.hidden_reason ? `<p class="small muted">${t('dash.hiddenReason')}: ${esc(r.hidden_reason)}</p>` : ''}
-        ${ap ? `<span class="nv-chip">${t('dash.appealState')}: ${esc(ap.status)}</span>`
-             : `<form method="post" action="/appeal/${r.id}" class="form resp-form">
-                  <textarea name="reason" rows="2" required maxlength="500" placeholder="${esc(tRaw('dash.appealPh'))}"></textarea>
-                  <button class="btn-mini btn-mini-g" type="submit">${t('dash.appeal')} →</button>
-                </form>`}
-      </div>`;
-    }).join('')}
-    ` : ''}
-    <h2 class="dash-h">${t('dash.myBusinesses')}</h2>
-    ${owned.length ? bizRows : `<div class="empty"><p class="muted">${t('dash.noBusinesses')}</p><a class="btn-mini btn-mini-g" href="/businesses/new">${t('dash.addBiz')} →</a></div>`}
-    <h2 class="dash-h">${t('dash.settings')}</h2>
-    <div class="settings-grid">
-      <form method="post" action="/settings/profile" class="card form form-compact">
-        <div class="f-row"><label for="dn">${t('dash.displayName')}</label><input id="dn" name="name" required maxlength="80" value="${esc(user.name)}"></div>
-        <button class="btn btn-green" type="submit">${t('dash.save')}</button>
-      </form>
-      <form method="post" action="/settings/password" class="card form form-compact">
-        <div class="f-row"><label for="cp">${t('dash.currentPass')}</label><input id="cp" name="current" type="password" required autocomplete="current-password"></div>
-        <div class="f-row"><label for="np">${t('dash.newPass')}</label><input id="np" name="next" type="password" required minlength="8" autocomplete="new-password"></div>
-        <button class="btn btn-green" type="submit">${t('dash.updatePass')}</button>
-      </form>
-    </div>
+    ${panes[cur]}
   </div></section>` });
 }
 
@@ -1047,6 +1167,7 @@ const ADM_SECTIONS = [
   ['moderation', 'Moderation', '/admin/moderation'],
   ['reports', 'Reports', '/admin/reports'],
   ['users', 'Users', '/admin/users'],
+  ['blog', 'Blog', '/admin/blog'],
   ['settings', 'Settings', '/admin/settings'],
   ['analytics', 'Analytics', '/admin/analytics'],
   ['audit', 'Audit log', '/admin/audit'],
@@ -1457,7 +1578,7 @@ function notFound({ user }) {
   </div></section>` });
 }
 
-module.exports = { layout, home, searchPage, categoryPage, placePage, businessPage, reviewForm, loginPage, signupPage,
+module.exports = { layout, home, searchPage, categoryPage, placePage, businessPage, reviewForm, writeReviewPage, loginPage, signupPage,
   addBizPage, claimPage, dashboard, bizManagePage, verifyPage, deleteReviewPage, reviewPage, notFound, stars, bizCard, termsPage, privacyPage, cookiesPage,
   adminOverview, adminBusinesses, adminBusinessDetail, adminVerifications, adminModeration,
-  adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage };
+  adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage, admPage };
