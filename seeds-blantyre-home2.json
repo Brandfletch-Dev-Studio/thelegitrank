@@ -1,0 +1,47 @@
+[
+ {
+  "name": "Robray Limited",
+  "category": "Home & Living",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "http://www.robraymw.com/",
+  "address_reference": "53V9+7J7",
+  "description": ""
+ },
+ {
+  "name": "Imagine Furniture",
+  "category": "Home & Living",
+  "city": "Blantyre",
+  "phone": "+265 999 27 39 30",
+  "website": "",
+  "address_reference": "Mwase",
+  "description": ""
+ },
+ {
+  "name": "Blue 1",
+  "category": "Home & Living",
+  "city": "Blantyre",
+  "phone": "+265 888 79 74 44",
+  "website": "",
+  "address_reference": "Victoria Ave",
+  "description": ""
+ },
+ {
+  "name": "Kitchen Couture Malawi",
+  "category": "Home & Living",
+  "city": "Blantyre",
+  "phone": "+265 999 53 86 99",
+  "website": "https://www.facebook.com/Kitchencouturemalawi/",
+  "address_reference": "13A Kufa Rd",
+  "description": ""
+ },
+ {
+  "name": "Impex Houseware",
+  "category": "Home & Living",
+  "city": "Blantyre",
+  "phone": "+265 999 63 21 00",
+  "website": "",
+  "address_reference": "53W4+W72, Hynde Road",
+  "description": ""
+ }
+]

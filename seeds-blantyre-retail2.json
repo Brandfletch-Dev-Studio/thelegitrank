@@ -1,0 +1,83 @@
+[
+ {
+  "name": "The Butcher Shop",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6248+FFF, Kamuzu Hwy",
+  "description": ""
+ },
+ {
+  "name": "The Butcher Shop Deli",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6248+FFF, Kamuzu Hwy",
+  "description": ""
+ },
+ {
+  "name": "Prime Butchery",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 995 96 54 44",
+  "website": "",
+  "address_reference": "M2",
+  "description": ""
+ },
+ {
+  "name": "Ndi Ambuye Pork Butchery",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Market, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Chitawira Butchery",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "52RF+QWQ, Chitawira Rd",
+  "description": ""
+ },
+ {
+  "name": "Mr Meat",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 981 77 88 66",
+  "website": "",
+  "address_reference": "622F+2QG, M2",
+  "description": ""
+ },
+ {
+  "name": "Meat Up!",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "52WX+RCP, M2",
+  "description": ""
+ },
+ {
+  "name": "Mr Meat Grevillia",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 999 78 61 23",
+  "website": "",
+  "address_reference": "53V5+RG8, Grevillia Avenue",
+  "description": ""
+ },
+ {
+  "name": "Meat Connection Halaal Butchery",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 998 54 18 45",
+  "website": "",
+  "address_reference": "Lower Sclater Road",
+  "description": ""
+ }
+]
