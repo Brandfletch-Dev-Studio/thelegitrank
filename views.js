@@ -1,6 +1,16 @@
 // views.js — server-rendered HTML templates
 const { t, tRaw, esc } = require('./i18n');
 const SEO = require('./seo');
+// A raw URL as link text overflows narrow screens, so show the domain instead.
+const siteLabel = (u) => {
+  try {
+    const x = new URL(u);
+    const path = x.pathname.replace(/\/+$/, '');
+    return x.hostname.replace(/^www\./i, '') + (path && path !== '/' && path.length <= 18 ? path : '');
+  } catch {
+    return String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').slice(0, 40);
+  }
+};
 const revWord = n => (Number(n) === 1 ? 'review' : t('biz.reviews'));
 
 const CATEGORIES = ['Fashion','Electronics','Home & Living','Food & Restaurant','Beauty','Services','Education','Retail','Travel','Transport','Health','Other'];
@@ -496,7 +506,7 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
           ${b.description ? `<p class="biz-desc">${esc(b.description)}</p>` : ''}
           ${(b.website || b.phone) ? `
             <p class="biz-meta muted">
-              ${b.website ? `<a href="${esc(b.website)}" rel="nofollow noopener" target="_blank">${esc(b.website)}</a>` : ''}
+              ${b.website ? `<a href="${esc(b.website)}" rel="nofollow noopener" target="_blank" title="${esc(b.website)}">${esc(siteLabel(b.website))}</a>` : ''}
               ${b.website && b.phone ? ' · ' : ''}
               ${b.phone ? esc(b.phone) : ''}
             </p>` : ''}
