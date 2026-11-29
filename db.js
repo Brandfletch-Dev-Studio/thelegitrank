@@ -130,6 +130,9 @@ function migrate() {
   if (!rc.includes('photo_path')) db.exec(`ALTER TABLE reviews ADD COLUMN photo_path TEXT`);
   if (!rc.includes('receipt_path')) db.exec(`ALTER TABLE reviews ADD COLUMN receipt_path TEXT`);
   if (!rc.includes('verified_purchase')) db.exec(`ALTER TABLE reviews ADD COLUMN verified_purchase INTEGER DEFAULT 0`);
+  const clc = cols('claims');
+  if (!clc.includes('registration_number')) db.exec(`ALTER TABLE claims ADD COLUMN registration_number TEXT`);
+  if (!clc.includes('proof_path')) db.exec(`ALTER TABLE claims ADD COLUMN proof_path TEXT`);
   const vc = cols('verifications');
   if (!vc.includes('admin_note')) db.exec(`ALTER TABLE verifications ADD COLUMN admin_note TEXT DEFAULT ''`);
   if (!vc.includes('expires_at')) db.exec(`ALTER TABLE verifications ADD COLUMN expires_at TEXT`);
@@ -678,6 +681,28 @@ function receiptFile(reviewId) {
   try { return { data: fs.readFileSync(p), mime: r.receipt_path.endsWith('.png') ? 'image/png' : r.receipt_path.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }; }
   catch { return null; }
 }
+// Claim evidence: a registration number plus an optional photo of the
+// certificate. Stored under uploads/ like logos, but never served publicly —
+// the only route that reads it requires an admin.
+function saveClaimProof(claimId, data, ext) {
+  const dir = path.join(DATA_DIR, 'uploads');
+  fs.mkdirSync(dir, { recursive: true });
+  const rel = 'claimproof-' + claimId + '.' + ext;
+  fs.writeFileSync(path.join(dir, rel), data);
+  db.prepare('UPDATE claims SET proof_path = ? WHERE id = ?').run('uploads/' + rel, claimId);
+}
+
+function claimProofFile(claimId) {
+  const r = db.prepare('SELECT proof_path FROM claims WHERE id = ?').get(claimId);
+  if (!r || !r.proof_path) return null;
+  try {
+    return {
+      data: fs.readFileSync(path.join(DATA_DIR, r.proof_path)),
+      mime: r.proof_path.endsWith('.png') ? 'image/png' : r.proof_path.endsWith('.webp') ? 'image/webp' : 'image/jpeg',
+    };
+  } catch { return null; }
+}
+
 function saveBizLogo(bizId, data, ext) {
   const dir = path.join(DATA_DIR, 'uploads');
   fs.mkdirSync(dir, { recursive: true });
@@ -808,7 +833,7 @@ module.exports = {
   audit, adminStats, recentActivity, listUsers, listReports, getReport, reportsForBusiness,
   addReport, allAdminReviews, reviewReports, listAppeals, mergeBusinesses, dailyCounts,
   settingGet, settingSet, listCategories, myAppealFor, reviewHistory, addReviewEditHistory, saveReceipt, receiptFile, findBusinessDuplicates,
-  savePhoto, photoFile, autoFlagReasons, saveBizLogo, bizLogoFile, deleteReviewCascade,
+  savePhoto, photoFile, autoFlagReasons, saveBizLogo, bizLogoFile, saveClaimProof, claimProofFile, deleteReviewCascade,
   logInviteClick, inviteCount,
   isFollowing, toggleFollow, markFollowSeen, followAlerts,
 };

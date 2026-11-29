@@ -548,6 +548,15 @@ async function handle(req, res) {
             FROM businesses b ORDER BY b.created_at DESC LIMIT 100`).all();
       return html(res, 200, views.adminBusinesses({ user, businesses: bizs, qq: q.get('q'), msg: q.get('msg') }));
     }
+    m = pathname.match(/^\/admin\/claim\/(\d+)\/proof$/);
+    if (m) {
+      if (!admAllow(user, 'businesses')) return html(res, 404, views.notFound({ user }));
+      const file = dbm.claimProofFile(Number(m[1]));
+      if (!file) return html(res, 404, views.notFound({ user }));
+      res.writeHead(200, { 'Content-Type': file.mime, 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(file.data);
+    }
+
     m = pathname.match(/^\/admin\/business\/(\d+)$/);
     if (m) {
       if (!admAllow(user, 'businesses')) return html(res, 404, views.notFound({ user }));
@@ -556,7 +565,10 @@ async function handle(req, res) {
       const reviews = dbm.db.prepare(`SELECT r.*, u.name AS author_name FROM reviews r
         JOIN users u ON u.id = r.user_id WHERE r.business_id = ? ORDER BY r.created_at DESC LIMIT 200`).all(b.id);
       const others = dbm.db.prepare('SELECT id, name, city FROM businesses WHERE id != ? ORDER BY name LIMIT 100').all(b.id);
-      return html(res, 200, views.adminBusinessDetail({ user, b, reviews, others, msg: q.get('msg') }));
+      const owner = b.owner_user_id
+        ? dbm.db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(b.owner_user_id)
+        : null;
+      return html(res, 200, views.adminBusinessDetail({ user, b, reviews, others, owner, msg: q.get('msg') }));
     }
     if (pathname === '/admin/verifications') {
       if (!admAllow(user, 'verifications')) return html(res, 404, views.notFound({ user }));
@@ -973,13 +985,19 @@ async function handle(req, res) {
       if (!b) return html(res, 404, views.notFound({ user }));
       const details = String(body.details || '').trim().slice(0, 1000);
       const contact = String(body.contact || '').trim().slice(0, 120);
-      if (!details || !contact) return html(res, 400, views.claimPage({ user, b, err: 'invalid' }));
+      const regNo = String(body.registration_number || '').trim().slice(0, 60);
+      if (!details || !contact || regNo.length < 3) return html(res, 400, views.claimPage({ user, b, err: 'invalid' }));
       if (!b.owner_user_id) {
         const dup = dbm.db.prepare(
           `SELECT 1 FROM claims WHERE business_id = ? AND status='pending'`).get(b.id);
         if (!dup) {
-          dbm.db.prepare(`INSERT INTO claims (business_id, user_id, details, contact, status, created_at)
-            VALUES (?,?,?,?,'pending',?)`).run(b.id, user.id, details, contact, nowIso());
+          const claimId = Number(dbm.db.prepare(`INSERT INTO claims (business_id, user_id, details, contact, registration_number, status, created_at)
+            VALUES (?,?,?,?,?,'pending',?)`).run(b.id, user.id, details, contact, regNo, nowIso()).lastInsertRowid);
+          // A photo of the certificate is optional, but when one is sent it stays private.
+          const pf = body.proof;
+          const pext = isImageFile(pf, 2.5 * 1024 * 1024) && imageExt(pf.data, pf.mime);
+          if (pext) dbm.saveClaimProof(claimId, pf.data, pext);
+          dbm.audit(user, 'claim.submitted', 'business', b.id, regNo);
         }
       }
       return redirect(res, `/business/${m[1]}?msg=claimSent`);
@@ -1028,6 +1046,20 @@ async function handle(req, res) {
         }
         return redirect(res, '/admin/verifications?msg=Done');
       }
+      // Release a wrongly approved claim: clears the owner so the listing can be claimed again.
+      m = pathname.match(/^\/admin\/business\/(\d+)\/release-owner$/);
+      if (m) {
+        if (!admAllow(user, 'businesses')) return html(res, 404, views.notFound({ user }));
+        const b = dbm.getBusinessById(Number(m[1]));
+        if (!b) return html(res, 404, views.notFound({ user }));
+        if (body.confirm !== 'on') return redirect(res, `/admin/business/${b.id}?msg=${encodeURIComponent('Tick the confirmation box first')}`);
+        const prev = b.owner_user_id;
+        dbm.db.prepare('UPDATE businesses SET owner_user_id = NULL WHERE id = ?').run(b.id);
+        dbm.db.prepare(`UPDATE claims SET status='rejected' WHERE business_id = ? AND status='approved'`).run(b.id);
+        dbm.audit(user, 'claim.released', 'business', b.id, 'was user #' + (prev || 0));
+        return redirect(res, `/admin/business/${b.id}?msg=${encodeURIComponent('Owner released')}`);
+      }
+
       // business edit
       m = pathname.match(/^\/admin\/business\/(\d+)\/edit$/);
       if (m) {

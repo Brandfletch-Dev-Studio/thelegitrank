@@ -788,10 +788,13 @@ function claimPage({ user, b, err }) {
     <h1 class="sec">${t('claim.title')}</h1>
     <p class="sec-sub muted">${esc(b.name)} — ${esc(b.city)}, ${esc(b.country)}</p>
     <p class="sec-sub muted">${t('claim.sub')}</p>
-    <form class="form" method="post" action="/claim/${esc(b.slug)}">
-      ${err === 'invalid' ? `<div class="form-err">Please fill in all required fields.</div>` : ''}
+    <form class="form" method="post" action="/claim/${esc(b.slug)}" enctype="multipart/form-data">
+      ${err === 'invalid' ? `<div class="form-err">Please fill in all required fields, including the registration number.</div>` : ''}
       <div class="f-row"><label for="cd">${t('claim.details')}</label><textarea id="cd" name="details" rows="4" required maxlength="1000" placeholder="${esc(tRaw('claim.detailsPh'))}"></textarea></div>
+      <div class="f-row"><label for="cr">Registration number</label><input id="cr" name="registration_number" required minlength="3" maxlength="60" placeholder="e.g. TRL/2021/04567"></div>
       <div class="f-row"><label for="cc">${t('claim.contact')}</label><input id="cc" name="contact" required maxlength="120" placeholder="${esc(tRaw('claim.contactPh'))}"></div>
+      <div class="f-row"><label for="cp">Photo of the registration certificate (optional)</label><input id="cp" name="proof" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="tiny muted">Seen only by our reviewers, never shown on your public page. PNG, JPG or WebP up to 2.5 MB.</p></div>
       <button class="btn btn-green w100" type="submit">${t('claim.submit')} →</button>
     </form>
   </div></section>` });
@@ -1288,7 +1291,7 @@ function adminBusinesses({ user, businesses, qq, msg }) {
   ${businesses.length ? `<div class="adm-biz-list">${cards}</div>` : '<div class="empty"><p class="muted">No businesses found.</p></div>'}`, msg);
 }
 
-function adminBusinessDetail({ user, b, reviews, others, msg }) {
+function adminBusinessDetail({ user, b, reviews, others, owner, msg }) {
   const revRows = reviews.map(r => `
     <tr>
       <td><b>${esc(r.author_name)}</b><br><span class="muted small">${esc(r.created_at.slice(0, 10))}</span></td>
@@ -1322,6 +1325,14 @@ function adminBusinessDetail({ user, b, reviews, others, msg }) {
       <button class="btn-mini btn-mini-g" type="submit">Save changes</button>
     </form>
     <div>
+      <div class="card form adm-block">
+        <h3>Ownership</h3>
+        ${owner
+          ? `<p class="small">Claimed by <b>${esc(owner.name || 'Unnamed')}</b> <span class="muted">(${esc(owner.email || '')})</span></p>
+             <p class="small muted">Releasing clears the owner and reopens the listing for claiming. Their account and reviews are untouched.</p>
+             <form method="post" action="/admin/business/${b.id}/release-owner">${confirmBox('confirm', 'I confirm releasing this owner')}<button class="btn-mini">Release owner</button></form>`
+          : '<p class="small muted">No owner. The listing can be claimed by anyone who can show they own it.</p>'}
+      </div>
       <div class="card form adm-block">
         <h3>Suspend / restore</h3>
         <p class="small muted">Suspended businesses disappear from search and public pages but keep all data.</p>
@@ -1394,6 +1405,8 @@ function adminVerifications({ user, pending, decided, claims, msg }) {
       <div class="rev-me-top"><b><a href="/admin/business/${c.business_id}">${esc(c.biz_name)}</a></b>
         <span class="muted small">claimed by ${esc(c.user_name)} (${esc(c.contact || 'no contact')}) · ${esc(c.created_at.slice(0, 10))}</span></div>
       <p class="small">${esc(c.details)}</p>
+      <p class="small">Reg no: <b>${esc(c.registration_number || 'not given')}</b>
+        ${c.proof_path ? `· <a href="/admin/claim/${c.id}/proof" target="_blank" rel="noopener">View certificate</a>` : '· no certificate uploaded'}</p>
       <div class="adm-actions">
         <form method="post" action="/admin/claim/${c.id}"><input type="hidden" name="decision" value="approve"><button class="btn-mini btn-mini-g">Approve claim</button></form>
         <form method="post" action="/admin/claim/${c.id}"><input type="hidden" name="decision" value="reject"><button class="btn-mini">Reject</button></form>
