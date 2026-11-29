@@ -58,6 +58,10 @@ function inline(s) {
     /^https?:/i.test(url)
       ? `<a href="${url}" rel="nofollow noopener ugc" target="_blank">${text}</a>`
       : `<a href="${url}">${text}</a>`);
+  // Bare URLs (the sources list is written this way) become real links, but a URL
+  // already sitting inside href="..." is left alone because it follows a quote.
+  o = o.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,
+    (m, pre, url) => `${pre}<a href="${url}" rel="nofollow noopener ugc" target="_blank">${url}</a>`);
   return o;
 }
 function render(body) {
