@@ -206,3 +206,45 @@
     });
     document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== input) clear(); });
   });
+
+// ---------- post engagement: like without a page reload, copy link ----------
+(function () {
+  document.querySelectorAll('form[data-like]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      if (!window.fetch) return; // let the form post normally
+      e.preventDefault();
+      var btn = form.querySelector('.like-btn');
+      var out = form.querySelector('[data-like-count]');
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin',
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (!res || !res.ok) return;
+        if (btn) {
+          btn.classList.toggle('is-on', !!res.liked);
+          btn.setAttribute('aria-pressed', res.liked ? 'true' : 'false');
+          btn.setAttribute('aria-label', res.liked ? 'Remove your like' : 'Like this article');
+        }
+        if (out) out.textContent = res.count;
+      }).catch(function () { form.submit(); });
+    });
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || location.href;
+      var done = function () {
+        btn.classList.add('is-copied');
+        var was = btn.getAttribute('title');
+        btn.setAttribute('title', 'Copied');
+        setTimeout(function () { btn.classList.remove('is-copied'); btn.setAttribute('title', was || 'Copy link'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt('Copy this link', text); });
+      } else {
+        window.prompt('Copy this link', text);
+      }
+    });
+  });
+})();

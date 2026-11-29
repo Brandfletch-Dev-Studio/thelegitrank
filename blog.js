@@ -4,6 +4,7 @@ const path = require('path');
 const dbm = require('./db');
 const SEO = require('./seo');
 const views = require('./views');
+const engage = require('./engage');
 const { esc } = require('./i18n');
 
 const db = dbm.db;
@@ -94,7 +95,8 @@ function coverBlock(p) {
   const tone = p.verdict === 'scam' ? 'pc-scam' : p.verdict === 'caution' ? 'pc-caution' : 'pc-legit';
   return `<div class="pc-cover pc-fallback ${tone}" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="rgba(255,255,255,.2)"/><path d="${p.verdict === 'scam' ? 'M9 9l6 6M15 9l-6 6' : p.verdict === 'caution' ? 'M12 8v5M12 16v.5' : p.verdict === 'legit' ? 'M8.6 12.2l2.2 2.2 4.6-4.6' : 'M11 8.5a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM13.2 14.2l2.3 2.3'}" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
 }
-function postCard(p) {
+function postCard(p, engagement) {
+  const c = engagement || { likes: 0, comments: 0 };
   return `
   <article class="card post-card">
     ${coverBlock(p)}
@@ -102,12 +104,13 @@ function postCard(p) {
       <p class="post-meta"><span class="post-kind">${esc(KINDS[p.kind] || 'Article')}</span> ${verdictChip(p.verdict)}</p>
       <h3><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></h3>
       <p>${esc(p.excerpt)}</p>
-      <p class="post-meta muted small">${fmtDate(p.published_at)} · ${readMins(p.body)} min read</p>
+      <p class="post-meta muted small">${fmtDate(p.published_at)} · ${readMins(p.body)} min read${
+        c.comments || c.likes ? ` · ${c.comments} ${c.comments === 1 ? 'comment' : 'comments'} · ${c.likes} ${c.likes === 1 ? 'like' : 'likes'}` : ''}</p>
     </div>
   </article>`;
 }
 
-function listPage({ user, posts, kind, page, pages }) {
+function listPage({ user, posts, kind, page, pages, engagement = {} }) {
   const chips = [['', 'All']].concat(Object.entries(KINDS)).map(([k, label]) =>
     `<a class="chip ${k === (kind || '') ? 'chip-on' : ''}" href="/blog${k ? `?kind=${k}` : ''}">${label}</a>`).join('');
   const pager = pages > 1 ? `<div class="pager">
@@ -124,7 +127,7 @@ function listPage({ user, posts, kind, page, pages }) {
     <nav class="adm-nav" aria-label="Post types">${chips}</nav>
   </div></section>
   <section class="pad"><div class="wrap">
-    ${posts.length ? `<div class="blog-grid">${posts.map(postCard).join('')}</div>${pager}`
+    ${posts.length ? `<div class="blog-grid">${posts.map(p => postCard(p, engagement[p.id])).join('')}</div>${pager}`
       : `<div class="empty"><p class="muted">No articles here yet — check back soon.</p><a class="btn-mini btn-mini-g" href="/search">Browse businesses →</a></div>`}
   </div></section>` });
 }
@@ -167,7 +170,7 @@ function faqPairs(body) {
   return out;
 }
 
-function postPage({ user, p, biz, related }) {
+function postPage({ user, p, biz, related, q, req }) {
   const url = `/blog/${p.slug}`;
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Article',
@@ -203,6 +206,25 @@ function postPage({ user, p, biz, related }) {
     </aside>` : '';
   const body = withAttribution(p.body, p.slug);
   const shareUrl = encodeURIComponent(SEO.abs(url));
+  const counts = engage.countsFor(p.id)[p.id] || { likes: 0, comments: 0 };
+  const liked = engage.hasLiked(p.id, engage.voterKey(req || { headers: {} }, user));
+  const comments = engage.commentsFor(p.id);
+  const replyTo = Number(q && q.get('reply')) || null;
+  const NOTICES = {
+    sent: 'Thanks — your comment is live.',
+    review: 'Thanks — your comment is waiting for review because it contains a link.',
+    short: 'That comment was too short to post.',
+    noname: 'Add your name so people know who is writing.',
+    slow: 'You are commenting very fast. Give it a minute.',
+    badreply: 'That reply target no longer exists.',
+  };
+  const noticeKey = q && q.get('comment');
+  const actionBar = engage.actionBar({ post: p, url: SEO.abs(url), liked, likeCount: counts.likes, commentCount: counts.comments });
+  const commentsHtml = engage.commentsSection({
+    post: p, user, comments, replyTo,
+    notice: NOTICES[noticeKey] && !['short', 'noname', 'slow', 'badreply'].includes(noticeKey) ? NOTICES[noticeKey] : '',
+    error: NOTICES[noticeKey] && ['short', 'noname', 'slow', 'badreply'].includes(noticeKey) ? NOTICES[noticeKey] : '',
+  });
   const shareText = encodeURIComponent(p.title);
   return views.layout({ title: p.title, user,
     seo: { desc: p.excerpt, path: url, type: 'article', modified: p.updated_at, image: p.cover_path ? `/blog/cover/${p.id}` : null, jsonLd: ld }, content: `
@@ -218,12 +240,10 @@ function postPage({ user, p, biz, related }) {
     <div class="post-body">${render(body)}</div>
     ${p.sources ? `<div class="post-sources"><h2>Evidence &amp; sources</h2>${render(p.sources)}</div>` : ''}
     ${bizBox}
-    <p class="post-share small">Share:
-      <a href="https://wa.me/?text=${shareText}%20${shareUrl}" rel="noopener" target="_blank">WhatsApp</a> ·
-      <a href="https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}" rel="noopener" target="_blank">X</a> ·
-      <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" rel="noopener" target="_blank">Facebook</a></p>
+    ${actionBar}
+    ${commentsHtml}
     <p class="muted small">Verdicts reflect the evidence available when published. If you are the business and believe something is wrong, <a href="/report">contact us</a> and we will review it.</p>
-    ${related.length ? `<h2 class="dash-h">More from the blog</h2><div class="blog-grid">${related.map(postCard).join('')}</div>` : ''}
+    ${related.length ? `<h2 class="dash-h">More from the blog</h2><div class="blog-grid">${related.map(p => postCard(p, engage.countsFor(related.map(r => r.id))[p.id])).join('')}</div>` : ''}
   </div></section>` });
 }
 
@@ -237,7 +257,13 @@ function adminList({ user, posts, msg }) {
     <td><a class="btn-mini btn-mini-dark" href="/admin/blog/${p.id}/edit">Edit</a>
       ${p.status === 'published' ? `<a class="btn-mini btn-mini-dark" href="/blog/${esc(p.slug)}">View</a>` : ''}</td></tr>`).join('');
   return views.admPage(user, 'blog', 'Blog posts', `
-    <p><a class="btn btn-green" href="/admin/blog/new">+ New post</a></p>
+    <p><a class="btn btn-green" href="/admin/blog/new">+ New post</a>
+       <a class="btn-mini btn-mini-dark" href="/admin/comments">Comments${(() => {
+         try {
+           const n = require('./engage').pendingCount();
+           return n ? ` (${n})` : '';
+         } catch { return ''; }
+       })()}</a></p>
     ${posts.length ? `<table class="adm-table stack"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : '<div class="empty"><p class="muted">No posts yet. Write the first one.</p></div>'}`, msg);
 }
@@ -288,7 +314,7 @@ function get(ctx) {
     const pages = Math.max(1, Math.ceil(total / PER_PAGE));
     const page = Math.min(pages, Math.max(1, parseInt(q.get('page'), 10) || 1));
     const posts = db.prepare(`SELECT * FROM posts WHERE ${where} ORDER BY published_at DESC LIMIT ? OFFSET ?`).all(...args, PER_PAGE, (page - 1) * PER_PAGE);
-    html(res, 200, listPage({ user, posts, kind, page, pages }));
+    html(res, 200, listPage({ user, posts, kind, page, pages, engagement: engage.countsFor(posts.map(p => p.id)) }));
     return true;
   }
   if ((m = pathname.match(/^\/blog\/([a-z0-9-]+)$/))) {
@@ -296,7 +322,7 @@ function get(ctx) {
     if (!p) { html(res, 404, views.notFound({ user })); return true; }
     const biz = p.business_id ? db.prepare(`SELECT slug, name, category, city, country FROM businesses WHERE id = ? AND status='active'`).get(p.business_id) : null;
     const related = db.prepare(`SELECT * FROM posts WHERE status='published' AND id != ? ORDER BY (kind = ?) DESC, published_at DESC LIMIT 3`).all(p.id, p.kind);
-    html(res, 200, postPage({ user, p, biz, related }));
+    html(res, 200, postPage({ user, p, biz, related, q, req: ctx.req }));
     return true;
   }
   if ((m = pathname.match(/^\/blog\/cover\/(\d+)$/))) {
