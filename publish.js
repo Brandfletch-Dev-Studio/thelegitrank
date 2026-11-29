@@ -170,6 +170,17 @@ async function post_({ pathname, q, req, res }) {
       json(res, 200, { ok: true, slug: post.slug, cleared: before });
       return true;
     }
+    if (action === 'delete_post') {
+      // Drafts only: this exists so a throwaway test post can be removed, and
+      // refusing published rows keeps it from becoming an unpublish-by-API.
+      const post = db.prepare('SELECT id, status, slug FROM posts WHERE slug = ?').get(String(body.slug || ''));
+      if (!post) { json(res, 404, { ok: false, error: 'No such post' }); return true; }
+      if (post.status === 'published') { json(res, 400, { ok: false, error: 'Unpublish it first' }); return true; }
+      db.prepare('DELETE FROM posts WHERE id = ?').run(post.id);
+      dbm.audit(null, 'post.api_deleted', 'post', post.id, post.slug);
+      json(res, 200, { ok: true, deleted: post.slug });
+      return true;
+    }
     json(res, 400, { ok: false, error: 'Unknown action' });
     return true;
   }
