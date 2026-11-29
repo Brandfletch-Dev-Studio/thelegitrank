@@ -43,7 +43,11 @@ db.exec(`CREATE INDEX IF NOT EXISTS idx_clicks_slug ON affiliate_clicks(post_slu
 
 // The Wave 1 book. site_url is the honest public page, so a link never dead-ends
 // while we wait for approval; affiliate_url is filled in from /admin/offers.
+// [key, label, site_url, note, affiliate_url?]
+// Nyasadesk is the owner's own product, so its referral link is known up front;
+// it reports ?ref= plus utm_* fields, which is why utm_source carries the article.
 const DEFAULTS = [
+  ['nyasadesk', 'Nyasadesk', 'https://nyasadesk.com/', 'Own product — referral, 20% for 12 months', 'https://nyasadesk.com/?ref=ARTHURCHIB00'],
   ['hostinger', 'Hostinger', 'https://www.hostinger.com/web-hosting', 'Hosting — 40%+ per sale'],
   ['fiverr', 'Fiverr', 'https://www.fiverr.com/', 'Freelance marketplace — 25% first order'],
   ['payoneer', 'Payoneer', 'https://www.payoneer.com/', 'Cross-border payouts — per funded account'],
@@ -55,8 +59,11 @@ const DEFAULTS = [
   ['shopify', 'Shopify', 'https://www.shopify.com/', 'Stores — recurring'],
 ];
 const seed = db.prepare(`INSERT OR IGNORE INTO affiliate_offers (key, label, site_url, affiliate_url, subid_param, note, updated_at)
-  VALUES (?,?,?,'','',?,?)`);
-for (const [key, label, site, note] of DEFAULTS) seed.run(key, label, site, note, now());
+  VALUES (?,?,?,?,?,?,?)`);
+const SUBID = { nyasadesk: 'utm_source' };
+for (const [key, label, site, note, affiliate = ''] of DEFAULTS) {
+  seed.run(key, label, site, affiliate, SUBID[key] || '', note, now());
+}
 
 const offerRow = (key) => db.prepare(`SELECT * FROM affiliate_offers WHERE key = ?`).get(String(key || '').toLowerCase());
 
