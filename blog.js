@@ -52,8 +52,10 @@ const readMins = (text) => Math.max(1, Math.round(String(text || '').split(/\s+/
 function inline(s) {
   let o = esc(s);
   o = o.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  o = o.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-z0-9\-\/]*)\)/g, (m, text, url) =>
-    /^https?:/.test(url)
+  // Internal paths may carry a query string (?p=<slug>, used for affiliate
+  // attribution) or a #fragment; without that, /go/ links rendered as text.
+  o = o.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[a-z0-9\-\/]*(?:\?[^\s)]*)?(?:#[^\s)]*)?)\)/gi, (m, text, url) =>
+    /^https?:/i.test(url)
       ? `<a href="${url}" rel="nofollow noopener ugc" target="_blank">${text}</a>`
       : `<a href="${url}">${text}</a>`);
   return o;
@@ -65,16 +67,38 @@ function render(body) {
   const flushPara = () => { if (para.length) { out.push(`<p>${para.map(inline).join('<br>')}</p>`); para = []; } };
   let ordered = false;
   const flushList = () => { if (list.length) { const tag = ordered ? 'ol' : 'ul'; out.push(`<${tag}>${list.map(l => `<li>${inline(l)}</li>`).join('')}</${tag}>`); list = []; } };
-  String(body || '').replace(/\r/g, '').split('\n').forEach(raw => {
+  const lines = String(body || '').replace(/\r/g, '').split('\n');
+  const cells = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const isDivider = (line) => /^\|[\s:|-]+\|?$/.test(line) && line.includes('-');
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trim();
-    if (!line) { flushPara(); flushList(); return; }
+    // A table is a header row, a --- divider, then rows; anything else is prose.
+    if (line.startsWith('|') && i + 1 < lines.length && isDivider(lines[i + 1].trim())) {
+      flushPara(); flushList();
+      const head = cells(line);
+      const rows = [];
+      let j = i + 2;
+      for (; j < lines.length; j++) {
+        const row = lines[j].trim();
+        if (!row.startsWith('|')) break;
+        rows.push(cells(row));
+      }
+      out.push(`<div class="post-table-wrap"><table class="post-table">
+        <thead><tr>${head.map(h => `<th>${inline(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${head.map((_, ci) => `<td>${inline(r[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`);
+      i = j - 1;
+      continue;
+    }
+    if (!line) { flushPara(); flushList(); continue; }
     let m;
-    if ((m = line.match(/^###\s+(.+)$/))) { flushPara(); flushList(); out.push(`<h3>${inline(m[1])}</h3>`); return; }
-    if ((m = line.match(/^##\s+(.+)$/))) { flushPara(); flushList(); out.push(`<h2>${inline(m[1])}</h2>`); return; }
-    if ((m = line.match(/^[-*]\s+(.+)$/))) { flushPara(); if (list.length && ordered) flushList(); ordered = false; list.push(m[1]); return; }
-    if ((m = line.match(/^\d+[.)]\s+(.+)$/))) { flushPara(); if (list.length && !ordered) flushList(); ordered = true; list.push(m[1]); return; }
+    if ((m = line.match(/^###\s+(.+)$/))) { flushPara(); flushList(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+    if ((m = line.match(/^##\s+(.+)$/))) { flushPara(); flushList(); out.push(`<h2>${inline(m[1])}</h2>`); continue; }
+    if ((m = line.match(/^[-*]\s+(.+)$/))) { flushPara(); if (list.length && ordered) flushList(); ordered = false; list.push(m[1]); continue; }
+    if ((m = line.match(/^\d+[.)]\s+(.+)$/))) { flushPara(); if (list.length && !ordered) flushList(); ordered = true; list.push(m[1]); continue; }
     flushList(); para.push(line);
-  });
+  }
   flushPara(); flushList();
   return out.join('\n');
 }
@@ -289,7 +313,9 @@ function adminForm({ user, p, businesses, err }) {
     <div class="f-row"><label for="pe">Summary (shown on cards and in search results)</label><textarea id="pe" name="excerpt" rows="2" maxlength="300" required>${esc(v.excerpt)}</textarea></div>
     <div class="f-row"><label for="pbody">Article</label>
       <textarea id="pbody" name="body" rows="18" required maxlength="40000">${esc(v.body)}</textarea>
-      <p class="tiny muted">Formatting: <code>## Heading</code>, <code>### Subheading</code>, <code>- list item</code>, <code>**bold**</code>, <code>[text](https://link)</code>. Blank line = new paragraph.</p></div>
+      <p class="tiny muted">Formatting: <code>## Heading</code>, <code>### Subheading</code>, <code>- list item</code>, <code>1. numbered</code>, <code>**bold**</code>, <code>[text](https://link)</code> or <code>[text](/blog/other-post)</code>. Blank line = new paragraph.<br>
+        Tables: a header row, then a divider row, then the rows —<br>
+        <code>| Plan | Price |</code><br><code>|---|---|</code><br><code>| Starter | MWK 50,000 |</code></p></div>
     <div class="f-row"><label for="ps">Evidence &amp; sources</label>
       <textarea id="ps" name="sources" rows="5" maxlength="6000" placeholder="- Buyer reviews on The Legit Rank (dates)&#10;- Registration check: …&#10;- [Link to evidence](https://…)">${esc(v.sources)}</textarea>
       <p class="tiny muted">Only publish a “Scam alert” verdict when you can back it with evidence listed here. Accusing a real business without proof can expose you to a defamation claim.</p></div>

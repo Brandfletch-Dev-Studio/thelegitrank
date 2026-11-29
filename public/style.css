@@ -912,3 +912,14 @@ fieldset.step{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}
   .like-btn{padding:9px 16px;font-size:.95rem}
   .like-btn svg,.act-link svg{width:20px;height:20px}
 }
+
+/* ---------- tables inside articles ---------- */
+.post-table-wrap{margin:20px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff}
+.post-table{width:100%;border-collapse:collapse;font-size:.94rem;min-width:440px}
+.post-table th{text-align:left;background:var(--paper);color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;padding:11px 14px;white-space:nowrap}
+.post-table td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top;color:var(--ink)}
+.post-table tbody tr:nth-child(even) td{background:#fafcfb}
+@media(max-width:560px){
+  .post-table{font-size:.88rem;min-width:400px}
+  .post-table th,.post-table td{padding:9px 11px}
+}
