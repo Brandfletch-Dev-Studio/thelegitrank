@@ -1,0 +1,362 @@
+[
+ {
+  "name": "Shopwise",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "52XM+3Q6, Masauko Chipembere Hwy",
+  "description": ""
+ },
+ {
+  "name": "Gourmet Grocer",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 987 14 81 50",
+  "website": "",
+  "address_reference": "ART Mall, Kristwick",
+  "description": ""
+ },
+ {
+  "name": "Groceries",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "52C6+3RC",
+  "description": ""
+ },
+ {
+  "name": "Game Stores",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 1 870 182",
+  "website": "http://www.game.co.mw/en/",
+  "address_reference": "52XM+689",
+  "description": ""
+ },
+ {
+  "name": "Madina Cash and Carry Blantyre",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 997 83 59 32",
+  "website": "",
+  "address_reference": "53Q8+XHQ",
+  "description": ""
+ },
+ {
+  "name": "Chipiku Plus Blantyre",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 988 51 74 74",
+  "website": "",
+  "address_reference": "622F+2QG, M2",
+  "description": ""
+ },
+ {
+  "name": "Shoppers Market",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 998 60 93 42",
+  "website": "",
+  "address_reference": "6XGJ+Q5P",
+  "description": ""
+ },
+ {
+  "name": "Kachi Superstore",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 994 26 81 36",
+  "website": "",
+  "address_reference": "Crossroads Mall, 1 Hanover",
+  "description": ""
+ },
+ {
+  "name": "Barry Shopping Mall",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "62GJ+99C",
+  "description": ""
+ },
+ {
+  "name": "CostCutter",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "72P5+9Q6",
+  "description": ""
+ },
+ {
+  "name": "Singo Shopping",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "723C+R7M",
+  "description": ""
+ },
+ {
+  "name": "Farmer's Market",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Build Africa",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 999 97 35 00",
+  "website": "http://www.ogbuildafrica.com/",
+  "address_reference": "Kamuzu Hwy",
+  "description": ""
+ },
+ {
+  "name": "Phalombe Hardware Blantyre Branch",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 212 93 41 17",
+  "website": "http://www.phalombehardware.com/",
+  "address_reference": "6264+XP9, Haile Selassie Rd",
+  "description": ""
+ },
+ {
+  "name": "Hardware World",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 996 37 83 20",
+  "website": "",
+  "address_reference": "Churchill road",
+  "description": ""
+ },
+ {
+  "name": "Pak Hardware and General Supplies",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 82 22 37",
+  "website": "",
+  "address_reference": "6254+G3Q",
+  "description": ""
+ },
+ {
+  "name": "Cashbuild Blantyre",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 985 94 42 00",
+  "website": "",
+  "address_reference": "City Plaza, Masauko Chipembere Hwy",
+  "description": ""
+ },
+ {
+  "name": "Builders Center",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 989 63 63 62",
+  "website": "",
+  "address_reference": "Mpingwe Rd",
+  "description": ""
+ },
+ {
+  "name": "Link Building Supplies",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 1 811 558",
+  "website": "",
+  "address_reference": "6255+HJM, Kaoshiung Rd",
+  "description": ""
+ },
+ {
+  "name": "Preken Hardware and General Suppliers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 32 39 23",
+  "website": "",
+  "address_reference": "Churchill Road",
+  "description": ""
+ },
+ {
+  "name": "Atomic Hardware",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 885 93 86 99",
+  "website": "",
+  "address_reference": "6X7W+JX8, Henderson Street",
+  "description": ""
+ },
+ {
+  "name": "Latif Hardware",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 991 00 42 72",
+  "website": "http://latifhardware.yolasite.com/",
+  "address_reference": "53P6+VVG",
+  "description": ""
+ },
+ {
+  "name": "IQM Hardware and General Dealer",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 05 04 57",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "EP Hardware and General Suppliers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 885 01 05 77",
+  "website": "",
+  "address_reference": "Masha-Allah Building, opposite Standard Bank",
+  "description": ""
+ },
+ {
+  "name": "Steel and Builders Merchants",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Masauko Chipembere Hwy",
+  "description": ""
+ },
+ {
+  "name": "Inland Hardware Centre Ltd",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 885 51 74 55",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Rajani Suppliers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 999 82 37 23",
+  "website": "",
+  "address_reference": "6275+PPM",
+  "description": ""
+ },
+ {
+  "name": "Central Trading Company",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6275+287",
+  "description": ""
+ },
+ {
+  "name": "Kena Hardware",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 984 20 20 53",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Steel Vision Hardware",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 999 11 91 04",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Best Option General Suppliers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 883 87 57 96",
+  "website": "",
+  "address_reference": "Tulsi Vihar House, opposite Blantyre Flea Market",
+  "description": ""
+ },
+ {
+  "name": "Popat Wholesalers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 880 59 84 45",
+  "website": "",
+  "address_reference": "6255+RJM",
+  "description": ""
+ },
+ {
+  "name": "Rashid Mau Genius General Dealers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "526V+9JR, Kapeni Rd",
+  "description": ""
+ },
+ {
+  "name": "Apollo General Dealers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "53P5+GPF, Market Street",
+  "description": ""
+ },
+ {
+  "name": "CTB General Dealer",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 993 20 03 19",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "BS Wholesalers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 82 50 12",
+  "website": "",
+  "address_reference": "Plot CC915, R G Mussa, Livingstone Ave",
+  "description": ""
+ },
+ {
+  "name": "Falm General Dealers Blantyre",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 36 26 07",
+  "website": "",
+  "address_reference": "St Andrews Street",
+  "description": ""
+ },
+ {
+  "name": "E.G.F General Dealers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 888 50 76 71",
+  "website": "",
+  "address_reference": "Browns Road",
+  "description": ""
+ },
+ {
+  "name": "Value General Suppliers Blantyre",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6276+4HM",
+  "description": ""
+ },
+ {
+  "name": "Star Suppliers and General Dealers",
+  "category": "Retail",
+  "city": "Blantyre",
+  "phone": "+265 991 00 21 25",
+  "website": "",
+  "address_reference": "Kanjedza, near Assemblies of God",
+  "description": ""
+ }
+]
