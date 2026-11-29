@@ -1,0 +1,902 @@
+[
+ {
+  "name": "Iconic Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 55 44 49",
+  "website": "http://www.iconicmalawi.com/",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Sky Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 91 02 85",
+  "website": "",
+  "address_reference": "Costoms Road, Limbe, opposite Standard Bank",
+  "description": ""
+ },
+ {
+  "name": "A One Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 993 00 00 45",
+  "website": "",
+  "address_reference": "Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "M1 Electronics Blantyre Branch",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 70 09 02",
+  "website": "http://www.m1electronics.com/",
+  "address_reference": "Mall of Africa, Masauko Chipembere Highway",
+  "description": ""
+ },
+ {
+  "name": "Core Electronics Malawi",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 896 65 88 56",
+  "website": "http://www.facebook.com/coreelectronicsmalawi",
+  "address_reference": "6264+RM8, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Fashion World and Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 84 52 90",
+  "website": "https://m.facebook.com/Fashion-World-And-Electronics-105548871020411/",
+  "address_reference": "Churchill Road, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Consumer Electronics Services Blantyre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 55 55 45",
+  "website": "",
+  "address_reference": "6284+457, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Smart Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 981 79 43 70",
+  "website": "",
+  "address_reference": "Blantyre Market",
+  "description": ""
+ },
+ {
+  "name": "TechTopia Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 35 56 53",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Nat Electronics (K I C Malawi)",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 66 67 77",
+  "website": "",
+  "address_reference": "Churchill Road, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Mnex Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 990 52 01 95",
+  "website": "",
+  "address_reference": "Limbe, opposite Standard Bank",
+  "description": ""
+ },
+ {
+  "name": "Haadi Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 991 44 67 86",
+  "website": "https://rockin178692.wixsite.com/haadielectronics",
+  "address_reference": "Costoms Road, Limbe, opposite Standard Bank",
+  "description": ""
+ },
+ {
+  "name": "Murshid Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 991 44 67 86",
+  "website": "",
+  "address_reference": "Opposite Phalombe Hardware, Limbe",
+  "description": ""
+ },
+ {
+  "name": "ModernElectronics MW",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 997 13 12 22",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "A.H. Kaji Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 21 17 47",
+  "website": "",
+  "address_reference": "Livingstone Avenue, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Globe Electronics Ltd",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 1 823 130",
+  "website": "",
+  "address_reference": "Fatima Arcade, Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "Tangwena Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "53P6+WC8, Masauko Chipembere Highway",
+  "description": ""
+ },
+ {
+  "name": "Plug Play Tech",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 994 14 76 70",
+  "website": "https://plugplaytechmw.com/",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Game Blantyre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 1 870 174",
+  "website": "https://www.game.co.mw/",
+  "address_reference": "Chichiri Shopping Mall",
+  "description": ""
+ },
+ {
+  "name": "Remote Rafa Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 882 83 83 21",
+  "website": "",
+  "address_reference": "62GV+6JF, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "M&C Phone Repair Shop",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 992 42 00 80",
+  "website": "",
+  "address_reference": "6369+546, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Chriss Tech",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Chileka, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "MadaTECH1",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 993 41 12 23",
+  "website": "https://astomlite.rf.gd/",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Makwatech GSM Center",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 89 89 86",
+  "website": "https://makwachanet.wordpress.com/",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "New Touch Phone Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 888 51 11 40",
+  "website": "",
+  "address_reference": "Vanmal Building, near Old Bus Stands",
+  "description": ""
+ },
+ {
+  "name": "Phone Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Machinjiri Parkway, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "M8 Phone Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "728M+PGW, Chilimba CCAP, Machinjiri stage",
+  "description": ""
+ },
+ {
+  "name": "Panda Electronic Accessories and Services",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 992 90 78 46",
+  "website": "",
+  "address_reference": "Ndirande Ring Road",
+  "description": ""
+ },
+ {
+  "name": "Together As One Phone Tech & Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 883 72 32 35",
+  "website": "",
+  "address_reference": "7394+XC6, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Apple Support Store Rom Technologies",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 884 70 07 04",
+  "website": "",
+  "address_reference": "52RC+QFX, Kenyatta Drive",
+  "description": ""
+ },
+ {
+  "name": "ZeeM Phone Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Limbe, Pacific Tower",
+  "description": ""
+ },
+ {
+  "name": "Phone Express",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 05 67 26",
+  "website": "https://www.facebook.com/profile.php?id=61551096524074",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "HenMak Solar Energy Malawi",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 994 76 63 66",
+  "website": "",
+  "address_reference": "53J6+679, Livingstone Avenue",
+  "description": ""
+ },
+ {
+  "name": "Taurus Battery Centre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 1 824 608",
+  "website": "",
+  "address_reference": "6275+5H8, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Ener-G-Africa Blantyre Flagship",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 899 50 00 83",
+  "website": "https://www.ener-g-africa.com/",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Globe Computer Systems Limited",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 885 97 64 16",
+  "website": "http://www.globecompu.com/",
+  "address_reference": "Tsiranana Road, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Classic Computers LLC",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 83 77 35",
+  "website": "https://classiccomputers.mw/",
+  "address_reference": "Glyn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "Silverleaf Computers & Accessories Limited",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 888 82 53 32",
+  "website": "http://www.silverleafmw.com/",
+  "address_reference": "Henderson Street",
+  "description": ""
+ },
+ {
+  "name": "Star Computers",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 997 75 72 07",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Memory Lane PC Storage & Accessories",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 80 81 06",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Quick-Fix-TV MW",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 884 61 93 29",
+  "website": "",
+  "address_reference": "Ndirande, near Main Market, Pa Mawindo upstairs",
+  "description": ""
+ },
+ {
+  "name": "Viva Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 998 14 49 33",
+  "website": "",
+  "address_reference": "Umpawi stage, opposite Chief Chiwembe residence",
+  "description": ""
+ },
+ {
+  "name": "Jerevolt Technologies",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 899 15 19 71",
+  "website": "https://fredrickjere36-tech.github.io/jerevolttech/",
+  "address_reference": "Gombwa Close, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "S & M Electronics Limbe",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 884 38 69 49",
+  "website": "",
+  "address_reference": "Kenyatta Drive, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Tambala Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 990 30 96 83",
+  "website": "",
+  "address_reference": "Bangwe, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "MJ Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 899 80 51 89",
+  "website": "",
+  "address_reference": "Manyowe, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Electrical and Electronics Workshop",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 43 45 85",
+  "website": "",
+  "address_reference": "Gomani Road, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Mawale Electronics Repair",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 881 51 40 19",
+  "website": "",
+  "address_reference": "Limbe, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Screen-Vision Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 881 38 16 05",
+  "website": "",
+  "address_reference": "Along Glyn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "Paul Tech Solution",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 899 50 40 28",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Unclewit Electronics Shop",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Box 580, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Kristech Technologies",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 15 59 91",
+  "website": "",
+  "address_reference": "4 Henderson Street, Development House",
+  "description": ""
+ },
+ {
+  "name": "Teletech School of Repairing",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 886 81 17 16",
+  "website": "",
+  "address_reference": "M2, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "P&E Techco",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Zaithwa Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 882 29 79 16",
+  "website": "",
+  "address_reference": "Lunzu, along M1 Road",
+  "description": ""
+ },
+ {
+  "name": "Lloyd Fridge",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "72C7+RP, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "AK Car Sound Systems",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 08 35 88",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Martin's Sound",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 992 82 50 09",
+  "website": "",
+  "address_reference": "53R6+343, Livingstone Avenue",
+  "description": ""
+ },
+ {
+  "name": "Home of Music Instruments Malawi",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Car Alarm & Audio System",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "53W2+X59, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Sound Kitchen Store",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 885 07 12 34",
+  "website": "",
+  "address_reference": "537F+2MM, Newlines, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "P-Tech Solutions",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 997 06 68 92",
+  "website": "",
+  "address_reference": "Gombera Street, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Blantyre Computer Center",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 994 07 05 65",
+  "website": "",
+  "address_reference": "Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "HC Computer Service",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "537R+5FF, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Fix It Computer Solutions",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 884 26 92 87",
+  "website": "http://www.fixitcomputersolutions.com/",
+  "address_reference": "Amarsi Odhavji Plaza, Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "Dafri Computer Services and Electronics Repairs",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 882 89 15 18",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "IT Centre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 996 96 25 00",
+  "website": "http://itcentremw.com/",
+  "address_reference": "6282+GMV, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Computech Business Services Ltd",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 95 70 01",
+  "website": "http://www.computech.mw/",
+  "address_reference": "Bishop Mackenzie Complex, Glyn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "Cybertech Malawi",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6264+WJG, Livingstone Avenue",
+  "description": ""
+ },
+ {
+  "name": "Techbase IT Services & Supplies",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 888 68 61 21",
+  "website": "https://tech-base-pulse.base44.app/",
+  "address_reference": "CBD Proper, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "MDzo Computers",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 881 72 30 30",
+  "website": "https://www.mdzocomputers.store/",
+  "address_reference": "Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "Asher Electronics and Computer Service",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 990 69 83 05",
+  "website": "",
+  "address_reference": "Haji Latif Pavilion, off Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "Timeless ICT Services",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 994 56 82 20",
+  "website": "",
+  "address_reference": "Mapanga Road, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Curtis Solutions",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Box 32593, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Mecomp404",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 991 40 25 20",
+  "website": "",
+  "address_reference": "Malawi University of Business and Applied Sciences",
+  "description": ""
+ },
+ {
+  "name": "Digital Photo & Electronics Zone",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 996 64 47 86",
+  "website": "",
+  "address_reference": "53M6+PJ4, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Achinseu Electronics Blantyre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 32 58 78",
+  "website": "",
+  "address_reference": "Little Champs Complex, Chemusa",
+  "description": ""
+ },
+ {
+  "name": "Camera Point in Malawi",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 888 17 31 74",
+  "website": "",
+  "address_reference": "4338+69X, M2, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Electronic Gadgets",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 983 49 99 02",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Hi-Tech Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 1 870 445",
+  "website": "",
+  "address_reference": "6259+9CJ, Kidney Crescent",
+  "description": ""
+ },
+ {
+  "name": "Gently Photography",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 998 42 18 05",
+  "website": "",
+  "address_reference": "Soche East Drive, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Edward Bizeck Wholesale and Retail",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 995 57 05 01",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Office World",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 999 87 97 00",
+  "website": "http://www.officeworldmw.com/",
+  "address_reference": "Kristwick, Kamuzu Highway",
+  "description": ""
+ },
+ {
+  "name": "Kang'o Music",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 992 18 17 21",
+  "website": "",
+  "address_reference": "Soche East Drive, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Gadget Mix Plug",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 888 37 71 77",
+  "website": "",
+  "address_reference": "Next to Kicks World, Mandala Road",
+  "description": ""
+ },
+ {
+  "name": "Multichoice Blantyre Branch",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 111 89 57 77",
+  "website": "https://www.dstv.com/en-mw/",
+  "address_reference": "Independence Drive",
+  "description": ""
+ },
+ {
+  "name": "Constance Investments",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "M & T Fabricators",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Satellite Services Ltd",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Cell-tech Cellphone Engineers",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Best Price Stores",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Smartlife",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "It-fly",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Cell City Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Cel-tech Repair Centre",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Linktech Radio Sales",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "+265 984 42 99 44",
+  "website": "",
+  "address_reference": "Ali Hassan Mwinyi Road, Ginnery Corner",
+  "description": ""
+ },
+ {
+  "name": "Allectronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Deekay Suppliers",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Digital Dreams Business Designs",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Double Electronics",
+  "category": "Electronics",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ }
+]
