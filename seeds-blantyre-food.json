@@ -1,0 +1,902 @@
+[
+ {
+  "name": "The Palazzo Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 882 49 98 65",
+  "website": "",
+  "address_reference": "6 Michiru Road",
+  "description": ""
+ },
+ {
+  "name": "Bistro",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 880 82 66 62",
+  "website": "",
+  "address_reference": "623C+P65, Salim Armour, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "The Leaf Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 994 20 13 22",
+  "website": "",
+  "address_reference": "BCA / Limbe, Kittermaster Road",
+  "description": ""
+ },
+ {
+  "name": "Hostaria Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 28 28 28",
+  "website": "http://www.hostariamalawi.com/",
+  "address_reference": "Sharpe Road",
+  "description": ""
+ },
+ {
+  "name": "Max & Sherry Dine and Lounge",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 70 08 00",
+  "website": "",
+  "address_reference": "New Naperi, behind Tikka Business Centre, Mpheta Road",
+  "description": ""
+ },
+ {
+  "name": "Bombay Palace Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 20 02 00",
+  "website": "",
+  "address_reference": "1 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "21 Grill Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 820 955",
+  "website": "http://www.marriott.com/hotels/travel/blzry-protea-hotel-blantyre-ryalls/",
+  "address_reference": "2 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "Habesha Ethiopian & Eritrean Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 994 62 27 58",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Cozy Corner",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 991 18 44 77",
+  "website": "",
+  "address_reference": "53X5+2W6, Mudi Road",
+  "description": ""
+ },
+ {
+  "name": "Veg-Delight Blantyre",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 992 73 62 67",
+  "website": "",
+  "address_reference": "Glynn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "Zaky's Cuisine Italian Ristorante & Pizzeria",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 996 29 98 80",
+  "website": "",
+  "address_reference": "Victoria Avenue",
+  "description": ""
+ },
+ {
+  "name": "The Bay Blantyre",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 997 86 78 65",
+  "website": "",
+  "address_reference": "6257+2W6, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "The Choco Monarch",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 897 53 81 80",
+  "website": "https://www.facebook.com/profile.php?id=61553564804794",
+  "address_reference": "6229+CX3, Universal Industries, Kamuzu Highway",
+  "description": ""
+ },
+ {
+  "name": "Pa Braai Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 10 81 23",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Jungle Pepper",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 82 62 29",
+  "website": "https://junglepepper.sevensons777.workers.dev/",
+  "address_reference": "Kidney Crescent",
+  "description": ""
+ },
+ {
+  "name": "La Caverna",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 95 10 05",
+  "website": "",
+  "address_reference": "Old Manager's House, National Monument, Kaohsiung Road",
+  "description": ""
+ },
+ {
+  "name": "Mikos",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 24 94 63",
+  "website": "https://www.instagram.com/mikos_bt",
+  "address_reference": "Sharma Square, Shop 4, Salim Armour",
+  "description": ""
+ },
+ {
+  "name": "Mijn Kitchen",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 885 41 34 44",
+  "website": "http://www.mijnkitchen.com/",
+  "address_reference": "2 Marshall Road",
+  "description": ""
+ },
+ {
+  "name": "Khomo la Coffee",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Chimwankhunda",
+  "description": ""
+ },
+ {
+  "name": "Stackerz Takeaway",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6274+CHQ, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "KFC Chichiri Mall",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "https://www.facebook.com/KFCMalawiOfficial",
+  "address_reference": "Moi Road, Chichiri Mall",
+  "description": ""
+ },
+ {
+  "name": "Krazy Foods",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 880 96 44 05",
+  "website": "",
+  "address_reference": "6274+GPH, Livingstone Avenue",
+  "description": ""
+ },
+ {
+  "name": "KFC Haile Selassie Avenue",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 111 62 51 61",
+  "website": "https://www.facebook.com/KFCMalawiOfficial",
+  "address_reference": "Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "Top-Foods",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 993 78 57 82",
+  "website": "",
+  "address_reference": "52R7+6PC, Soche Ring Road",
+  "description": ""
+ },
+ {
+  "name": "Pizza Inn",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 10 11 02",
+  "website": "",
+  "address_reference": "1 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "Caffe Grazia",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 83 27 05",
+  "website": "",
+  "address_reference": "147 Kidney Crescent",
+  "description": ""
+ },
+ {
+  "name": "The Baker Blantyre",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 997 37 66 06",
+  "website": "",
+  "address_reference": "623C+FH9, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Gelato Carnival",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 885 97 64 29",
+  "website": "",
+  "address_reference": "M1 Road",
+  "description": ""
+ },
+ {
+  "name": "Pizza Inn / Chicken Inn Limbe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 992 48 46 55",
+  "website": "",
+  "address_reference": "53Q7+9HW, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Elly B's Diner",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 998 30 20 00",
+  "website": "https://www.ellybs.com/",
+  "address_reference": "Chichiri Shopping Mall",
+  "description": ""
+ },
+ {
+  "name": "Splash",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6283+5PH, 2 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "Chez Moya Restaurant & Caffe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 29 01 27",
+  "website": "",
+  "address_reference": "Clock Tower Mall, opposite Mwaiwathu Hospital",
+  "description": ""
+ },
+ {
+  "name": "LeRoCa House",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 991 57 57 05",
+  "website": "https://www.facebook.com/Leroca.mw",
+  "address_reference": "Nyambadwe, Brereton Road",
+  "description": ""
+ },
+ {
+  "name": "SBK Wine, Cheese House & Tours",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+27 71 052 7948",
+  "website": "https://sbk-journey-savor.base44.app/",
+  "address_reference": "Victoria Avenue",
+  "description": ""
+ },
+ {
+  "name": "Ding Dong Cafe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 991 16 41 68",
+  "website": "",
+  "address_reference": "Chigumula market",
+  "description": ""
+ },
+ {
+  "name": "Panda Dining Paradise",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 982 28 65 99",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "China Da Restaurant and Lodge",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 20 65 88",
+  "website": "",
+  "address_reference": "53Q8+G7M, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Hong Kong Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 14 98 02",
+  "website": "",
+  "address_reference": "5 Robins Road",
+  "description": ""
+ },
+ {
+  "name": "Spice 6",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 12 31 23",
+  "website": "",
+  "address_reference": "53VC+RCC, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Manno Salwa Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 56 66 60",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Manpasand Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 992 32 82 81",
+  "website": "",
+  "address_reference": "53X2+M82, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "KIPS Limbe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 79 67 86",
+  "website": "https://www.kipsrestaurants.com/",
+  "address_reference": "53Q6+9FW, Limbe",
+  "description": ""
+ },
+ {
+  "name": "Chicken Inn",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 10 11 02",
+  "website": "",
+  "address_reference": "1 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "CP Chicken",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "626G+C5Q, Macleod Road",
+  "description": ""
+ },
+ {
+  "name": "Breakers Bar & Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 27 42 21",
+  "website": "https://breakersinv.webflow.io/",
+  "address_reference": "Thyolo road, 50m after Chigumula Trading Centre",
+  "description": ""
+ },
+ {
+  "name": "Cheers Bar & Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 994 85 64 42",
+  "website": "",
+  "address_reference": "5373+XQ9, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Den D Bar & Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Ngumbe, Chileka",
+  "description": ""
+ },
+ {
+  "name": "Sky Lounge Bar",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 08 92 79",
+  "website": "",
+  "address_reference": "6 Ring Road",
+  "description": ""
+ },
+ {
+  "name": "Modiin Bar & Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 34 87 25",
+  "website": "http://www.facebook.com/Modiinbarandgrill",
+  "address_reference": "Haile Selassie Road",
+  "description": ""
+ },
+ {
+  "name": "The Gentleman's Break",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 994 59 11 58",
+  "website": "",
+  "address_reference": "Green Corner",
+  "description": ""
+ },
+ {
+  "name": "Anchors Lounge",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 95 93 99",
+  "website": "",
+  "address_reference": "6232+F9J, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Red Pub & Grub",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 882 27 89 11",
+  "website": "",
+  "address_reference": "Jacaranda Avenue",
+  "description": ""
+ },
+ {
+  "name": "Kasbah88 + Hookah",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 41 06 33",
+  "website": "",
+  "address_reference": "Manase, off Chikwawa Road",
+  "description": ""
+ },
+ {
+  "name": "SIP Spot Bar and Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 87 73 86",
+  "website": "",
+  "address_reference": "52G4+GVM, Chimwankhunda",
+  "description": ""
+ },
+ {
+  "name": "Corner Bodega",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Achievers Pub 'n' Grub",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "31 Chilembwe Road",
+  "description": ""
+ },
+ {
+  "name": "Corner Pockets Bar",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "5X6W+Q5J, Green Corner",
+  "description": ""
+ },
+ {
+  "name": "Joe's",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 84 11 19",
+  "website": "",
+  "address_reference": "Plastico Industry, 8 Kidney Crescent",
+  "description": ""
+ },
+ {
+  "name": "The Cinnamon Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 886 78 04 02",
+  "website": "",
+  "address_reference": "Glyn Jones Road off Namiwawa Avenue",
+  "description": ""
+ },
+ {
+  "name": "Pamudzi Eatery and Bar",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 45 05 75",
+  "website": "",
+  "address_reference": "6228+5CF, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Grillo",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 81 38 82",
+  "website": "",
+  "address_reference": "622C+934, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Praise's Kitchen and Catering Services",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 89 71 62",
+  "website": "",
+  "address_reference": "Next to Chitawira Puma filling station",
+  "description": ""
+ },
+ {
+  "name": "Restaurant Africana",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Chichiri Shopping Mall",
+  "description": ""
+ },
+ {
+  "name": "Kalibu",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 884 59 44 48",
+  "website": "",
+  "address_reference": "6263+JJX, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Chicken Corner Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 994 81 70 15",
+  "website": "",
+  "address_reference": "Opposite Build Africa, Puma filling station",
+  "description": ""
+ },
+ {
+  "name": "The Local Pot",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 992 26 71 30",
+  "website": "",
+  "address_reference": "Chileka Roundabout",
+  "description": ""
+ },
+ {
+  "name": "Afro Food Restaurants",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Limbe Market, Kenyatta Drive",
+  "description": ""
+ },
+ {
+  "name": "Tash Kitchen",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 28 78 40",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Ulemu ndi Chuma",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 33 81 47",
+  "website": "",
+  "address_reference": "6274+VW7, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Flavours",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 999 08 79 45",
+  "website": "",
+  "address_reference": "52X6+98W, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Urban Delight Restaurant & Sports Bar",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 993 33 62 48",
+  "website": "https://www.facebook.com/share/16YHVrYAp5/",
+  "address_reference": "Chatha Trading Centre, Chileka Road",
+  "description": ""
+ },
+ {
+  "name": "Street Food Cafe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 882 57 85 64",
+  "website": "",
+  "address_reference": "52M9+G2R, Soche East Drive",
+  "description": ""
+ },
+ {
+  "name": "Amalingo Eatery",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 48 40 00",
+  "website": "",
+  "address_reference": "House 127, Zingwangwa Newlines",
+  "description": ""
+ },
+ {
+  "name": "Steakeout",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 56 42 17",
+  "website": "",
+  "address_reference": "2 Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "Kips Central Blantyre",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "M1 Road, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Chigo's Cuisine",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6X8X+VF5, Clapperton Road off Hardman Road",
+  "description": ""
+ },
+ {
+  "name": "Picasso's Brasserie",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 820 588",
+  "website": "",
+  "address_reference": "6284+9JP, 28 Glyn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "CG Eatery",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 995 80 40 70",
+  "website": "",
+  "address_reference": "1 Buchanan Road",
+  "description": ""
+ },
+ {
+  "name": "Doner Kebabs",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 997 76 05 44",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Xpress Kitchen",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 888 96 59 97",
+  "website": "",
+  "address_reference": "Hanover Avenue",
+  "description": ""
+ },
+ {
+  "name": "Elly B's Express",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "http://www.ellybs.com/",
+  "address_reference": "Puma filling station, Glynn Jones Road",
+  "description": ""
+ },
+ {
+  "name": "KIPS Shoprite",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 872 439",
+  "website": "https://www.kipsrestaurants.com/",
+  "address_reference": "52WM+VR6, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Full On Fish",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 983 70 55 71",
+  "website": "",
+  "address_reference": "City Plaza, Masauko Chipembere Highway, opposite UDF offices",
+  "description": ""
+ },
+ {
+  "name": "Full On Fish Limbe",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "53V4+RQ, Limbe",
+  "description": ""
+ },
+ {
+  "name": "The Liquid Lounge and Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 882 31 06 80",
+  "website": "",
+  "address_reference": "Kenyatta Drive, Kanjedza roundabout",
+  "description": ""
+ },
+ {
+  "name": "Venus Lounge",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "52HV+846, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "The Bay Leaf Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 993 40 04 00",
+  "website": "https://serendibhotels.mw/serendibsuites/restaurant-bar/",
+  "address_reference": "Off Chilomoni Ring Road",
+  "description": ""
+ },
+ {
+  "name": "Blue Savannah Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 824 808",
+  "website": "",
+  "address_reference": "Malawi Sun Hotel, Robins Road",
+  "description": ""
+ },
+ {
+  "name": "Alem Ethiopian Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 822 529",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Alibaba Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Ali Baba",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Bellissima Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Chick Wings Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Curry Corner",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Zaffron Restaurant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Plan B Bar & Grill",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Blantyre",
+  "description": ""
+ },
+ {
+  "name": "Cafe Mandala",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Kaohsiung Road",
+  "description": ""
+ },
+ {
+  "name": "Chez Maky",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "Smythe Road",
+  "description": ""
+ },
+ {
+  "name": "Blue Elephant",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "",
+  "website": "",
+  "address_reference": "6249+2CH, Blantyre",
+  "description": ""
+ },
+ {
+  "name": "TJ's Bar",
+  "category": "Food & Restaurant",
+  "city": "Blantyre",
+  "phone": "+265 1 879 463",
+  "website": "",
+  "address_reference": "52W6+WF6, Blantyre",
+  "description": ""
+ }
+]
