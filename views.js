@@ -1215,33 +1215,51 @@ function confirmBox(name, label) {
 }
 
 function adminOverview({ user, stats, activity, msg }) {
-  const big = [
+  const first = esc(((user && user.name) || 'there').split(' ')[0]);
+  const todo = [
+    ['Pending verifications', stats.pendingVerifications, '/admin/verifications', 'Businesses waiting for a decision'],
+    ['Documents requested', stats.docsRequested, '/admin/verifications', 'Waiting on owners to upload proof'],
+    ['Ownership claims', stats.pendingClaims, '/admin/verifications', 'People claiming a business'],
+    ['Urgent reports', stats.urgentReports, '/admin/reports', 'Handle these first', 'urgent'],
+    ['Open reports', stats.openReports, '/admin/reports', 'Scam and abuse reports to review'],
+    ['Review appeals', stats.pendingAppeals, '/admin/moderation', 'Reviewers asking to restore a review'],
+  ];
+  const open = todo.filter(t => t[1] > 0);
+  const total = open.reduce((s, t) => s + t[1], 0);
+  const headline = total ? `${total} ${total === 1 ? 'item needs' : 'items need'} your attention` : 'Everything is up to date';
+  const sub = total ? 'Start with the items below — urgent ones come first.' : 'No reports, claims or appeals are waiting. Nice work.';
+  const kpis = [
     ['users', 'Users', stats.users, '/admin/users'],
     ['businesses', 'Businesses', stats.businesses, '/admin/businesses'],
-    ['moderation', 'Published reviews', stats.reviews, '/admin/moderation'],
-  ].map(([ic, label, n, href]) => `<a class="adm-kpi" href="${href}"><span class="adm-kpi-ic">${admIcon(ic, 22)}</span><b>${n}</b><span>${label}</span></a>`).join('');
-  const todo = [
-    ['Pending verifications', stats.pendingVerifications, '/admin/verifications'],
-    ['Documents requested', stats.docsRequested, '/admin/verifications'],
-    ['Pending ownership claims', stats.pendingClaims, '/admin/verifications'],
-    ['Open reports', stats.openReports, '/admin/reports'],
-    ['Urgent reports', stats.urgentReports, '/admin/reports', 'urgent'],
-    ['Pending appeals', stats.pendingAppeals, '/admin/moderation'],
-    ['Hidden reviews', stats.hiddenReviews, '/admin/moderation'],
-    ['Suspended users', stats.suspendedUsers, '/admin/users'],
-  ];
-  const open = todo.reduce((s, t) => s + (t[1] > 0 && t[3] !== 'urgent' ? 1 : 0), 0);
-  const todoHtml = todo.map(([label, n, href, kind]) =>
-    `<li><a class="adm-todo ${n > 0 ? (kind === 'urgent' ? 'is-urgent' : 'is-open') : 'is-zero'}" href="${href}"><span>${label}</span><b>${n}</b></a></li>`).join('');
-  const act = activity.map(a =>
-    `<li><span class="adm-act-kind">${esc(a.kind)}</span><span class="adm-act-text">${esc(a.label || '')}</span><span class="adm-act-date muted small">${a.created_at.slice(0, 10)}</span></li>`).join('');
+    ['moderation', 'Live reviews', stats.reviews, '/admin/moderation'],
+    ['reports', 'Hidden reviews', stats.hiddenReviews, '/admin/moderation'],
+  ].map(([ic, label, n, href]) => `<a class="adm-kpi" href="${href}"><span class="adm-kpi-ic">${admIcon(ic, 20)}</span><b>${n}</b><span>${label}</span></a>`).join('');
+  const sorted = open.slice().sort((a, b) => (b[4] === 'urgent') - (a[4] === 'urgent'));
+  const todoHtml = sorted.map(([label, n, href, hint, kind]) =>
+    `<li><a class="adm-todo ${kind === 'urgent' ? 'is-urgent' : 'is-open'}" href="${href}"><span class="t-main"><b>${label}</b><small>${hint}</small></span><span class="t-n">${n}</span></a></li>`).join('');
+  const verbs = { signup: ['joined', 'users'], review: ['wrote a review', 'moderation'], business: ['was added', 'businesses'], report: ['was reported', 'reports'] };
+  const act = activity.map(a => {
+    const v = verbs[a.kind] || [a.kind, 'overview'];
+    const who = a.kind === 'report' ? 'A ' + esc(a.label || 'report') : esc(a.label || 'Someone');
+    return `<li><span class="adm-act-ic k-${esc(a.kind)}">${admIcon(v[1], 16)}</span><span class="adm-act-text"><b>${who}</b> ${v[0]}</span><span class="adm-act-date">${a.created_at.slice(0, 10)}</span></li>`;
+  }).join('');
   return admPage(user, 'overview', 'Overview', `
-  <div class="adm-kpis">${big}</div>
+  <section class="adm-hero ${total ? 'has-open' : 'all-clear'}">
+    <div>
+      <p class="adm-hero-hi">Welcome back, ${first}</p>
+      <h2>${headline}</h2>
+      <p>${sub}</p>
+    </div>
+    <div class="adm-hero-acts">
+      <a class="btn-mini btn-mini-g" href="/admin/blog/new">Write a blog post</a>
+      <a class="btn-mini" href="/admin/reports">Open reports</a>
+    </div>
+  </section>
+  <div class="adm-kpis">${kpis}</div>
   <div class="adm-cols">
     <section class="adm-card">
       <h2>Needs your attention</h2>
-      <p class="muted small">${open || stats.urgentReports ? 'Tap an item to work through it.' : 'You are all caught up.'}</p>
-      <ul class="adm-todos">${todoHtml}</ul>
+      ${todoHtml ? `<ul class="adm-todos">${todoHtml}</ul>` : '<div class="adm-clear"><span>✓</span><p>Nothing is waiting for you right now.</p></div>'}
     </section>
     <section class="adm-card">
       <h2>Recent activity</h2>
@@ -1251,20 +1269,23 @@ function adminOverview({ user, stats, activity, msg }) {
 }
 
 function adminBusinesses({ user, businesses, qq, msg }) {
-  const rows = businesses.map(b => `
-    <tr>
-      <td><a href="/admin/business/${b.id}"><b>${esc(b.name)}</b></a><br><span class="muted small">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</span></td>
-      <td>${b.avg_rating || '–'} ★ (${b.review_count})</td>
-      <td>${b.verified ? '<span class="v-chip">verified</span>' : '<span class="nv-chip">unverified</span>'}</td>
-      <td>${statusChip(b.status)}</td>
-    </tr>`).join('');
+  const cards = businesses.map(b => `
+    <a class="adm-biz" href="/admin/business/${b.id}">
+      <div class="biz-avatar">${b.logo_path ? `<img src="/logo/${b.id}" alt="">` : esc(b.name.slice(0, 2).toUpperCase())}</div>
+      <div class="adm-biz-main">
+        <b>${esc(b.name)}</b>
+        <span class="muted small">${esc(b.category)} · ${esc(b.city)}, ${esc(b.country)}</span>
+        <span class="adm-biz-meta"><span class="adm-biz-rate">${b.avg_rating ? b.avg_rating + ' ★' : 'No ratings'}</span> <span class="muted small">${b.review_count} ${b.review_count === 1 ? 'review' : 'reviews'}</span></span>
+      </div>
+      <div class="adm-biz-chips">${b.verified ? '<span class="v-chip">verified</span>' : '<span class="nv-chip">unverified</span>'}${statusChip(b.status)}</div>
+    </a>`).join('');
   return admPage(user, 'businesses', 'Business management', `
   <form method="get" action="/admin/businesses" class="adm-search">
-    <input name="q" value="${esc(qq || '')}" placeholder="Search businesses…">
+    <input name="q" value="${esc(qq || '')}" placeholder="Search by name, city or category">
     <button class="btn-mini btn-mini-g" type="submit">Search</button>
   </form>
-  ${businesses.length ? `<table class="adm-table"><thead><tr><th>Business</th><th>Rating</th><th>Verification</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`
-    : '<div class="empty"><p class="muted">No businesses found.</p></div>'}`, msg);
+  <p class="muted small adm-count">${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'}${qq ? ' matching “' + esc(qq) + '”' : ''}</p>
+  ${businesses.length ? `<div class="adm-biz-list">${cards}</div>` : '<div class="empty"><p class="muted">No businesses found.</p></div>'}`, msg);
 }
 
 function adminBusinessDetail({ user, b, reviews, others, msg }) {
@@ -1386,7 +1407,7 @@ function adminVerifications({ user, pending, decided, claims, msg }) {
     : '<div class="empty"><p class="muted">No decisions yet.</p></div>'}`, msg);
 }
 
-function adminModeration({ user, reports, hiddenReviews, appeals, msg }) {
+function adminModeration({ user, reports, hiddenReviews, appeals, recent = [], msg }) {
   const reps = reports.map(r => `
     <div class="card row-card col">
       <div class="rev-me-top"><b><a href="/business/${esc(r.biz_slug || '')}">${esc(r.biz_name || 'Unknown')}</a></b>
@@ -1419,12 +1440,32 @@ function adminModeration({ user, reports, hiddenReviews, appeals, msg }) {
         <form method="post" action="/admin/appeal/${a.id}/reject" class="adm-decision"><input name="note" class="mini-input" placeholder="Reason to reviewer" required maxlength="200"><button class="btn-mini">Reject appeal</button></form>
       </div>
     </div>`).join('');
+  const live = recent.map(r => `
+    <div class="card row-card col adm-rev">
+      <div class="rev-me-top"><b><a href="/business/${esc(r.biz_slug)}">${esc(r.biz_name)}</a></b>
+        <span class="muted small">${esc(r.author_name)} · ${esc(r.created_at.slice(0, 10))}</span></div>
+      <p class="small"><span class="adm-stars">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span> ${esc((r.title ? r.title + ' — ' : '') + (r.body || '').slice(0, 160))}</p>
+      <details class="adm-more"><summary>Hide this review</summary>
+        <form method="post" action="/admin/review/${r.id}/hide" class="adm-decision">
+          <input name="reason" class="mini-input" placeholder="Why it breaks the rules" required maxlength="200">
+          <button class="btn-mini">Hide review</button>
+        </form></details>
+    </div>`).join('');
   return admPage(user, 'moderation', 'Reviews & moderation', `
-  <h3>Reported reviews (${reports.length})</h3>
+  <div class="adm-mod-tiles">
+    <a href="#m-reports" class="${reports.length ? 'is-open' : ''}"><b>${reports.length}</b><span>Reported</span></a>
+    <a href="#m-appeals" class="${appeals.length ? 'is-open' : ''}"><b>${appeals.length}</b><span>Appeals</span></a>
+    <a href="#m-hidden"><b>${hiddenReviews.length}</b><span>Hidden</span></a>
+    <a href="#m-live"><b>${recent.length}</b><span>Latest live</span></a>
+  </div>
+  <p class="muted small">Reviews are published instantly. Use this page to act on reports and appeals, or to hide a review that breaks the rules.</p>
+  <h3 id="m-live">Latest live reviews (${recent.length})</h3>
+  ${recent.length ? live : '<div class="empty"><p class="muted">No reviews have been written yet.</p></div>'}
+  <h3 id="m-reports">Reported reviews (${reports.length})</h3>
   ${reports.length ? reps : '<div class="empty"><p class="muted">No review reports.</p></div>'}
-  <h3>Appeals (${appeals.length})</h3>
+  <h3 id="m-appeals">Appeals (${appeals.length})</h3>
   ${appeals.length ? aps : '<div class="empty"><p class="muted">No open appeals.</p></div>'}
-  <h3>Hidden reviews (${hiddenReviews.length})</h3>
+  <h3 id="m-hidden">Hidden reviews (${hiddenReviews.length})</h3>
   ${hiddenReviews.length ? hid : '<div class="empty"><p class="muted">Nothing hidden.</p></div>'}
   <p class="tiny muted">Policy: businesses can never pay to remove a negative review or improve their rating. Every hide/restore is audited, and reviewers can appeal from their account page.</p>`, msg);
 }

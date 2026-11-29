@@ -574,7 +574,10 @@ async function handle(req, res) {
       const hiddenReviews = dbm.db.prepare(`SELECT r.*, u.name AS author_name, b.name AS biz_name, b.slug AS biz_slug
         FROM reviews r JOIN users u ON u.id = r.user_id JOIN businesses b ON b.id = r.business_id
         WHERE r.hidden = 1 ORDER BY r.hidden_at DESC LIMIT 100`).all();
-      return html(res, 200, views.adminModeration({ user, reports: dbm.reviewReports(), hiddenReviews,
+      const recent = dbm.db.prepare(`SELECT r.*, u.name AS author_name, b.name AS biz_name, b.slug AS biz_slug
+        FROM reviews r JOIN users u ON u.id = r.user_id JOIN businesses b ON b.id = r.business_id
+        WHERE r.hidden = 0 ORDER BY r.created_at DESC LIMIT 30`).all();
+      return html(res, 200, views.adminModeration({ user, reports: dbm.reviewReports(), hiddenReviews, recent,
         appeals: dbm.listAppeals('pending'), msg: q.get('msg') }));
     }
     if (pathname === '/admin/reports') {
