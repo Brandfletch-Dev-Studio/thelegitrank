@@ -141,7 +141,7 @@ function get({ pathname, q, user, res, html, admAllow }) {
 async function post_({ pathname, q, req, res }) {
   if (!pathname.startsWith('/api/')) return false;
 
-  if (pathname !== '/api/posts' && pathname !== '/api/indexnow') {
+  if (pathname !== '/api/posts' && pathname !== '/api/indexnow' && pathname !== '/api/maintenance') {
     json(res, 404, { ok: false, error: 'Unknown endpoint' });
     return true;
   }
@@ -153,6 +153,24 @@ async function post_({ pathname, q, req, res }) {
     const urls = Array.isArray(body.urls) && body.urls.length ? body.urls.filter(u => /^https?:\/\//i.test(u)) : [`${SITE}/blog`];
     const out = await pingIndexNow(urls);
     json(res, 200, { ok: out.ok, ...out, urls });
+    return true;
+  }
+
+  if (pathname === '/api/maintenance') {
+    // Narrow, token-only fixes for things the admin UI has no button for.
+    let body = {};
+    try { body = await readJson(req); } catch { /* ignore */ }
+    const action = String(body.action || '');
+    if (action === 'reset_likes') {
+      const post = db.prepare('SELECT id, slug FROM posts WHERE slug = ?').get(String(body.slug || ''));
+      if (!post) { json(res, 404, { ok: false, error: 'No such post' }); return true; }
+      const before = db.prepare('SELECT COUNT(*) AS n FROM post_likes WHERE post_id = ?').get(post.id).n;
+      db.prepare('DELETE FROM post_likes WHERE post_id = ?').run(post.id);
+      dbm.audit(null, 'post.likes_reset', 'post', post.id, `${before} likes cleared`);
+      json(res, 200, { ok: true, slug: post.slug, cleared: before });
+      return true;
+    }
+    json(res, 400, { ok: false, error: 'Unknown action' });
     return true;
   }
 

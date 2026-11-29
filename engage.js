@@ -272,7 +272,11 @@ function post(ctx) {
     const count = db.prepare('SELECT COUNT(*) AS n FROM post_likes WHERE post_id = ?').get(p.id).n;
     // A fetch() caller wants JSON; a plain form wants to land back on the article.
     if (String(req.headers.accept || '').includes('application/json')) {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+      // The guest cookie is minted here; without it every tap would look like a
+      // new reader and the count would only ever go up.
+      if (res._setCookie) headers['Set-Cookie'] = res._setCookie;
+      res.writeHead(200, headers);
       res.end(JSON.stringify({ ok: true, liked: !already, count }));
       return true;
     }
