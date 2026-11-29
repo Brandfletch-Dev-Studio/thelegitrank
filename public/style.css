@@ -874,14 +874,14 @@ fieldset.step{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}
 .act-link:hover{color:var(--ink)}
 .share-row{display:flex;align-items:center;gap:8px;margin-left:auto}
 .share-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
-.share-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,color .15s,border-color .15s}
-.share-btn svg{width:20px;height:20px;display:block}
-.share-btn:hover{transform:translateY(-1px)}
-.share-btn.wa:hover{background:#25D366;border-color:#25D366;color:#fff}
-.share-btn.xx:hover{background:#111;border-color:#111;color:#fff}
-.share-btn.fb:hover{background:#1877F2;border-color:#1877F2;color:#fff}
-.share-btn.tg:hover{background:#229ED9;border-color:#229ED9;color:#fff}
-.share-btn.copy.is-copied{background:var(--green);border-color:var(--green);color:#fff}
+.post-actions .share-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,color .15s,border-color .15s}
+.post-actions .share-btn svg{width:20px;height:20px;display:block}
+.post-actions .share-btn:hover{transform:translateY(-1px)}
+.post-actions .share-btn.wa:hover{background:#25D366;border-color:#25D366;color:#fff}
+.post-actions .share-btn.xx:hover{background:#111;border-color:#111;color:#fff}
+.post-actions .share-btn.fb:hover{background:#1877F2;border-color:#1877F2;color:#fff}
+.post-actions .share-btn.tg:hover{background:#229ED9;border-color:#229ED9;color:#fff}
+.post-actions .share-btn.copy.is-copied{background:var(--green);border-color:var(--green);color:#fff}
 .comments{margin-top:36px}
 .comment-form{display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0 24px}
 .comment-form .f-row span{display:block;margin-bottom:5px}
@@ -907,8 +907,8 @@ fieldset.step{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}
   .post-actions{gap:14px;padding:16px 0}
   .share-row{margin-left:0;width:100%;gap:10px;justify-content:space-between}
   .share-label{width:100%;margin-bottom:2px}
-  .share-btn{width:46px;height:46px;border-radius:12px}
-  .share-btn svg{width:24px;height:24px}
+  .post-actions .share-btn{width:46px;height:46px;border-radius:12px}
+  .post-actions .share-btn svg{width:24px;height:24px}
   .like-btn{padding:9px 16px;font-size:.95rem}
   .like-btn svg,.act-link svg{width:20px;height:20px}
 }
