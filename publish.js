@@ -7,6 +7,7 @@
 //   POST /api/posts            create or update one post (JSON)
 //   GET  /api/posts            list posts by status
 //   POST /api/indexnow         ask search engines to re-crawl given URLs
+//   POST /api/businesses/bulk  seed directory listings in one request
 //
 // Auth: header `x-api-key: <POSTS_API_TOKEN>`. With the variable unset the whole
 // API is closed, so a missing secret fails closed rather than open.
@@ -141,11 +142,13 @@ function get({ pathname, q, user, res, html, admAllow }) {
 async function post_({ pathname, q, req, res }) {
   if (!pathname.startsWith('/api/')) return false;
 
-  if (pathname !== '/api/posts' && pathname !== '/api/indexnow' && pathname !== '/api/maintenance') {
+  if (pathname !== '/api/posts' && pathname !== '/api/indexnow' && pathname !== '/api/maintenance' && pathname !== '/api/businesses/bulk') {
     json(res, 404, { ok: false, error: 'Unknown endpoint' });
     return true;
   }
   if (!authorized(req, q)) { json(res, 401, { ok: false, error: 'Unauthorized' }); return true; }
+
+  if (pathname === '/api/businesses/bulk') return seedBusinesses({ req, res });
 
   if (pathname === '/api/indexnow') {
     let body = {};
@@ -234,4 +237,63 @@ async function post_({ pathname, q, req, res }) {
   return true;
 }
 
-module.exports = { get, post: post_, indexNowKey, pingIndexNow };
+// ---- directory seeding -------------------------------------------------
+// Filling a directory by hand through /businesses/new is one form per listing.
+// This takes an array and skips anything that already exists, so it can be run
+// twice without creating duplicates. Listings are created with no owner, which
+// is what makes them claimable by the real business.
+const BIZ_CATEGORIES = ['Fashion','Electronics','Home & Living','Food & Restaurant','Beauty','Services','Education','Retail','Travel','Transport','Health','Other'];
+const BIZ_COUNTRIES = ['Malawi','Zambia','Zimbabwe','Tanzania','Kenya','Nigeria','Ghana','Rwanda','Uganda','South Africa','Mozambique','Botswana','Namibia','Cameroon','Ivory Coast','Senegal','Ethiopia','Other'];
+
+async function seedBusinesses({ req, res }) {
+  let body = {};
+  try { body = await readJson(req); } catch { json(res, 400, { ok: false, error: 'Invalid JSON' }); return true; }
+  const list = Array.isArray(body.businesses) ? body.businesses : [];
+  if (!list.length) { json(res, 400, { ok: false, error: 'businesses[] required' }); return true; }
+  if (list.length > 500) { json(res, 400, { ok: false, error: 'Max 500 per request' }); return true; }
+
+  // Listings are credited to the first admin so they show up as seeded, not owner-created.
+  const admin = db.prepare("SELECT id, email, role FROM users WHERE role = 'admin' ORDER BY id LIMIT 1").get();
+  const createdBy = admin ? admin.id : null;
+
+  const added = [], skipped = [], errors = [], updated = [];
+  for (const raw of list) {
+    const name = String(raw.name || '').trim().slice(0, 100);
+    if (!name) { errors.push({ name: '', error: 'missing name' }); continue; }
+    const city = String(raw.city || 'Blantyre').trim().slice(0, 60) || 'Blantyre';
+    const country = BIZ_COUNTRIES.includes(raw.country) ? raw.country : 'Malawi';
+    const category = BIZ_CATEGORIES.includes(raw.category) ? raw.category : 'Other';
+    // The businesses table has no address column, so the street address leads the description.
+    const address = String(raw.address || '').trim().slice(0, 200);
+    const descBody = String(raw.description || '').trim().slice(0, 460);
+    const description = (address ? `Address: ${address}. ` : '') + descBody;
+    const phone = String(raw.phone || '').trim().slice(0, 30);
+    let website = String(raw.website || '').trim().slice(0, 200);
+    if (website && !/^https?:\/\//i.test(website)) website = '';
+
+    const existing = db.prepare('SELECT id, slug FROM businesses WHERE LOWER(name) = ? AND LOWER(city) = ?').get(name.toLowerCase(), city.toLowerCase());
+    if (existing) {
+      // With update:true a re-run fills in details on listings seeded earlier.
+      if (body.update) {
+        db.prepare(`UPDATE businesses SET description = ?, phone = ?, website = ? WHERE id = ?`)
+          .run(description, phone, website, existing.id);
+        updated.push({ name, slug: existing.slug });
+      } else {
+        skipped.push({ name, reason: 'exists', slug: existing.slug });
+      }
+      continue;
+    }
+    try {
+      const slug = dbm.uniqueSlug(name);
+      const id = Number(db.prepare(`INSERT INTO businesses (slug, name, category, city, country, description, website, phone, created_by, owner_user_id, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,NULL,?)`).run(slug, name, category, city, country, description, website, phone, createdBy, now()).lastInsertRowid);
+      dbm.audit(admin || null, 'business.seeded', 'business', id, name);
+      added.push({ id, slug, name });
+    } catch (e) { errors.push({ name, error: String(e.message || e) }); }
+  }
+  json(res, 200, { ok: true, added: added.length, updated: updated.length, skipped: skipped.length, failed: errors.length,
+    listings: added, updatedListings: updated, skippedListings: skipped, errors });
+  return true;
+}
+
+module.exports = { get, post: post_, seedBusinesses, indexNowKey, pingIndexNow };
