@@ -244,6 +244,10 @@ async function handle(req, res) {
     if (affiliate.get({ pathname, q, user, res, html, admAllow, ip, referer: req.headers.referer, ua: req.headers['user-agent'] })) return;
     if (publish.get({ pathname, q, user, res, html, admAllow })) return;
     if (engage.get({ pathname, q, user, res, html, admAllow })) return;
+    if (pathname === '/for-businesses') {
+      return html(res, 200, views.sellerPage({ user, stats: dbm.platformStats() }));
+    }
+
     if (pathname === '/') {
       return html(res, 200, views.home({ user, stats: dbm.platformStats(), top: dbm.topBusinesses(6), trending: dbm.trendingBusinesses(6), postsHtml: blog.latest(3).map(blog.postCard).join(''),
         catCounts: Object.fromEntries(dbm.db.prepare(`SELECT category, COUNT(*) AS n FROM businesses WHERE status='active' GROUP BY category`).all().map(r => [r.category, r.n])), msg: q.get('msg') }));

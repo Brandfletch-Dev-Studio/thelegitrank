@@ -240,7 +240,8 @@ function home({ user, stats, top, trending = [], postsHtml = '', catCounts = {},
       <div class="pitch-head">
         <h2 class="sec">${t('home.bizTitle')}</h2>
         <p class="sec-sub">${t('home.bizSub')}</p>
-        <a class="btn btn-green" href="/businesses/new">${t('nav.add')} →</a>
+        <a class="btn btn-green" href="/for-businesses">Why list your business →</a>
+        <p class="muted small" style="margin-top:10px"><a href="/businesses/new">${t('nav.add')} →</a></p>
       </div>
       <ul class="pitch-list">
         <li><h3>${t('home.biz1t')}</h3><p>${t('home.biz1b')}</p></li>
@@ -1660,7 +1661,76 @@ function notFound({ user }) {
   </div></section>` });
 }
 
-module.exports = { layout, home, searchPage, categoryPage, placePage, businessPage, reviewForm, writeReviewPage, loginPage, signupPage,
+// ---------- SELLER ONBOARDING LANDING PAGE ----------
+// The homepage is written for buyers. This is the seller side of the same
+// story: what a business gets, how verification works, what the rules are.
+function sellerPage({ user, stats = {} }) {
+  const n = (v) => Number(v || 0).toLocaleString('en-US');
+  return layout({ title: 'List your business — The Legit Rank',
+    seo: { desc: 'Put your business in front of buyers who check before they pay. A free public profile, a verified badge, and a right of reply on every review.', path: '/for-businesses' },
+    content: `
+  <section class="page-head"><div class="wrap">
+    <p class="kicker">For businesses</p>
+    <h1 class="sec">Your next customer is checking you out right now.</h1>
+    <p class="sec-sub">Buyers here look a business up before they pay. A free profile puts your side of the story next to your reviews, so what people find is the whole record, not one bad afternoon.</p>
+    <p class="seller-cta"><a class="btn btn-green" href="/businesses/new">Add your business, free →</a> <a class="btn btn-white" href="/search">Already listed? Find and claim it</a></p>
+    <p class="muted small">${n(stats.businesses)} businesses · ${n(stats.reviews)} buyer reviews · ${n(stats.verified)} verified sellers</p>
+  </div></section>
+
+  <section class="steps"><div class="wrap pitch">
+    <div class="pitch-head">
+      <h2 class="sec">Three steps, about ten minutes.</h2>
+      <p class="sec-sub">No website, no marketing budget, nobody's permission needed. You need your business details and something that proves the business is yours.</p>
+      ${user ? '' : '<p><a class="btn btn-green" href="/signup">Create a free account →</a></p>'}
+    </div>
+    <ul class="pitch-list">
+      <li><h3>1. Create or claim your profile</h3><p>Add the business in a couple of minutes: name, category, city, phone, website. Already on the site? Search for it and claim it as the owner instead of creating a duplicate.</p></li>
+      <li><h3>2. Prove it is yours</h3><p>Send your business registration number and an ID. A person checks them, then your profile carries the Verified badge buyers look for before sending money.</p></li>
+      <li><h3>3. Answer your reviews</h3><p>Every review has a reply box for the owner. Answer publicly and calmly, and the next buyer reads a business that shows up.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="steps"><div class="wrap">
+    <h2 class="sec">What the free profile gives you</h2>
+    <p class="sec-sub">All of it, with no paid tier that changes your rating.</p>
+    <ul class="pitch-list">
+      <li><h3>A public page buyers can find</h3><p>Your ratings, every review, your photos, phone, website and your replies on one page that search engines index.</p></li>
+      <li><h3>Presence where buyers search</h3><p>Your listing appears in its category and city pages, which is where most buying decisions start.</p></li>
+      <li><h3>The Verified badge</h3><p>Shown once your registration and ID check out. It is the difference between a listing and a business someone trusts with money.</p></li>
+      <li><h3>A right of reply</h3><p>You can answer any review, publicly, forever. You cannot delete it, which is exactly why buyers believe what they read here.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="steps"><div class="wrap narrow">
+    <h2 class="sec">The rules we keep</h2>
+    <p class="sec-sub">Worth knowing before you join, because they protect you too.</p>
+    <ul class="pitch-list">
+      <li><h3>Reviews are never for sale</h3><p>Nobody can buy, edit or delete a review. Not you, not a competitor, not us.</p></li>
+      <li><h3>You always get to answer</h3><p>One reply per review, shown under it, signed as the owner.</p></li>
+      <li><h3>Rule-breaking reviews can be appealed</h3><p>Abuse, spam, or a review from someone who never bought can be reported and taken down after a check.</p></li>
+      <li><h3>Your data stays yours</h3><p>You can ask us to remove your profile at any time.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="steps"><div class="wrap narrow">
+    <h2 class="sec">Questions sellers ask</h2>
+    <ul class="pitch-list">
+      <li><h3>Is it really free?</h3><p>Yes. Listing, the profile page, replies and verification cost nothing.</p></li>
+      <li><h3>My business is already listed. Can I take it over?</h3><p>Yes. Search for it, open the page and choose to claim it. Once your documents check out, the listing moves under your account and you control the details.</p></li>
+      <li><h3>Can I remove a bad review?</h3><p>No. You can reply to it, and appeal it if it breaks the rules. Buyers stay because the scores are not for sale.</p></li>
+      <li><h3>How long does verification take?</h3><p>Usually a day or two after your documents arrive, done by a person, not a script.</p></li>
+      <li><h3>Do I need a website?</h3><p>No. A phone number and a city are enough to start.</p></li>
+    </ul>
+  </div></section>
+
+  <div class="band"><div class="wrap">
+    <h2>Put your reputation to work.</h2>
+    <p>${n(stats.businesses)} businesses already have a page here. Yours takes ten minutes.</p>
+    <a class="btn btn-white" href="/businesses/new">Add your business, free →</a>
+  </div></div>` });
+}
+
+module.exports = { layout, home, sellerPage, searchPage, categoryPage, placePage, businessPage, reviewForm, writeReviewPage, loginPage, signupPage,
   addBizPage, claimPage, dashboard, bizManagePage, verifyPage, deleteReviewPage, reviewPage, notFound, stars, bizCard, termsPage, privacyPage, cookiesPage,
   adminOverview, adminBusinesses, adminBusinessDetail, adminVerifications, adminModeration,
   adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage, admPage };
