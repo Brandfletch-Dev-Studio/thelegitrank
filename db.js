@@ -825,6 +825,33 @@ function followAlerts(userId) {
     ORDER BY new_count DESC, b.name`).all(userId);
 }
 
+// Reviews shaped for the public embed widget. Only visible reviews, newest
+// first, and only for an active business. Kept small on purpose: this payload is
+// fetched by other people's websites every minute.
+function embedData(bid, limit = 5) {
+  const b = db.prepare(`SELECT id, slug, name, verified FROM businesses WHERE id = ? AND status = 'active'`).get(bid);
+  if (!b) return null;
+  const agg = db.prepare(`SELECT COUNT(*) AS count, AVG(rating) AS avg FROM reviews WHERE business_id = ? AND hidden = 0`).get(bid);
+  const rows = db.prepare(`
+    SELECT r.id, r.rating, r.title, r.body, r.created_at, u.name AS author_name
+    FROM reviews r JOIN users u ON u.id = r.user_id
+    WHERE r.business_id = ? AND r.hidden = 0
+    ORDER BY r.created_at DESC LIMIT ?`).all(bid, Math.max(1, Math.min(10, limit)));
+  return {
+    business: { slug: b.slug, name: b.name, verified: !!b.verified },
+    count: agg.count || 0,
+    rating: agg.avg ? Math.round(agg.avg * 10) / 10 : 0,
+    reviews: rows.map(r => ({
+      id: r.id,
+      rating: r.rating,
+      title: r.title || '',
+      body: String(r.body || '').slice(0, 400),
+      author: String(r.author_name || 'A reviewer').split(' ')[0],
+      date: r.created_at,
+    })),
+  };
+}
+
 module.exports = {
   db, init, now, hashPassword, verifyPassword, slugify, uniqueSlug,
   getBusinessBySlug, getBusinessById, searchBusinesses, topBusinesses, trendingBusinesses, listPlaces, businessesInPlace,
@@ -836,4 +863,5 @@ module.exports = {
   savePhoto, photoFile, autoFlagReasons, saveBizLogo, bizLogoFile, saveClaimProof, claimProofFile, deleteReviewCascade,
   logInviteClick, inviteCount,
   isFollowing, toggleFollow, markFollowSeen, followAlerts,
+  embedData,
 };

@@ -968,7 +968,7 @@ function dashboard({ user, reviews, owned, pendingV, hidden, appeals, responseNe
 }
 
 // owner's business management: respond to reviews
-function bizManagePage({ user, b, reviews, verif, msg }) {
+function bizManagePage({ user, b, reviews, verif, msg, base }) {
   const responded = reviews.filter(r => r.response_text).length;
   const rate = reviews.length ? Math.round(responded / reviews.length * 100) : 0;
   const statusChip = b.verified
@@ -979,6 +979,8 @@ function bizManagePage({ user, b, reviews, verif, msg }) {
         ? `<span class="p-chip">${t('mg.moreInfo')}</span>`
         : `<span class="nv-chip">${t('biz.notVerified')}</span>`;
   const ownerChip = b.owner_user_id ? '' : `<span class="p-chip">${t('dash.unclaimed')}</span>`;
+  const embedBase = base || 'https://legitrank.brandfletch.com';
+  const embedSnippet = `<script src="${embedBase}/embed.js" data-business="${b.slug}" data-theme="light" data-limit="5"></scr` + `ipt>`;
 
   const items = reviews.map(r => `
     <div class="card row-card col">
@@ -1046,6 +1048,16 @@ function bizManagePage({ user, b, reviews, verif, msg }) {
       <div class="f-row"><label for="pd2">${t('add.desc')}</label><textarea id="pd2" name="description" rows="3" maxlength="600">${esc(b.description || '')}</textarea></div>
       <button class="btn btn-green" type="submit">${t('mg.save')} →</button>
     </form>
+    <h2 class="dash-h">Embed your reviews on your website</h2>
+    <p class="small muted">Paste this one line anywhere in your site. It shows your latest reviews and keeps itself up to date, with no build step.</p>
+    <div class="card row-card col">
+      <pre class="tiny" style="white-space:pre-wrap;word-break:break-all;margin:0 0 10px">${esc(embedSnippet)}</pre>
+      <div class="row-actions">
+        <button class="btn-mini" type="button" data-copy="${esc(embedSnippet)}">Copy code</button>
+        <a class="btn-mini" href="/embed/${esc(b.slug)}" target="_blank" rel="noopener">Preview widget</a>
+      </div>
+      <p class="tiny muted">Works in WordPress, Wix, Squarespace and Shopify HTML blocks. Add data-theme="dark" if your site is dark, or data-limit="3" to show fewer reviews.</p>
+    </div>
     <h2 class="dash-h">${t('mg.reviewsHeading')}</h2>
     <p class="small muted">${t('mg.reviewsHelp')}</p>
     ${reviews.length ? items : `<div class="empty"><p class="muted">${t('biz.noReviews')}</p></div>`}
@@ -1734,3 +1746,66 @@ module.exports = { layout, home, sellerPage, searchPage, categoryPage, placePage
   addBizPage, claimPage, dashboard, bizManagePage, verifyPage, deleteReviewPage, reviewPage, notFound, stars, bizCard, termsPage, privacyPage, cookiesPage,
   adminOverview, adminBusinesses, adminBusinessDetail, adminVerifications, adminModeration,
   adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage, admPage };
+
+// ---------- EMBEDDABLE REVIEWS WIDGET ----------
+// A standalone page, meant to be framed by somebody else's website. It is the
+// only page in the app that opts out of the frame-ancestors ban (sendEmbed in
+// server.js), so it must never contain anything private: name, rating, public
+// reviews, and a link back to the profile.
+function embedPage({ data, theme, base }) {
+  const dark = theme === 'dark';
+  const b = data.business;
+  const row = r => `
+      <li class="rev">
+        <div class="rh"><span class="st">${stars(r.rating)}</span><span class="dt">${new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
+        ${r.title ? `<b class="rt">${esc(r.title)}</b>` : ''}
+        <p class="rb">${esc(r.body)}</p>
+        <span class="ra">${esc(r.author)}</span>
+      </li>`;
+  return `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${esc(b.name)} reviews — The Legit Rank</title>
+<style>
+  :root{--bg:#fff;--fg:#12161a;--mut:#5b6672;--line:#e6eaee;--star:#e8a400;--brand:#0f7a4a}
+  body.dark{--bg:#12161a;--fg:#f2f5f7;--mut:#9aa7b2;--line:#242c33;--star:#ffc53d;--brand:#4ade80}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  #lr-embed{padding:14px 16px}
+  .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .nm{font-size:15px;font-weight:700;margin:0;line-height:1.25}
+  .agg{font-size:13px;color:var(--mut);white-space:nowrap}
+  .agg b{color:var(--fg);font-size:15px}
+  .vf{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--brand)}
+  ul{list-style:none;margin:0;padding:0}
+  .rev{padding:12px 0;border-bottom:1px solid var(--line)}
+  .rev:last-child{border-bottom:0}
+  .rh{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .st{color:var(--star);letter-spacing:1px;font-size:13px}
+  .dt{color:var(--mut)}
+  .rt{display:block;margin:4px 0 2px;font-size:13.5px}
+  .rb{margin:4px 0 4px;font-size:13px;line-height:1.5;color:var(--fg);opacity:.92}
+  .ra{font-size:12px;color:var(--mut)}
+  .ft{padding-top:10px;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ft a{color:var(--brand);text-decoration:none;font-weight:600}
+  .empty{padding:18px 0;color:var(--mut);font-size:13px}
+</style></head>
+<body class="${dark ? 'dark' : ''}">
+<div id="lr-embed" data-api="${esc(base)}/api/embed/${esc(b.slug)}">
+  <div class="hd">
+    <h2 class="nm">${esc(b.name)}${b.verified ? '<span class="vf">✓ Verified</span>' : ''}</h2>
+    <div class="agg"><b>${data.rating ? data.rating.toFixed(1) : '—'}</b> · ${data.count} review${data.count === 1 ? '' : 's'}</div>
+  </div>
+  <ul id="lr-list">${data.reviews.length ? data.reviews.map(row).join('') : '<li class="empty">No reviews yet.</li>'}</ul>
+  <div class="ft">
+    <a href="${esc(base)}/business/${esc(b.slug)}" target="_blank" rel="noopener">Read all reviews</a>
+    <a href="${esc(base)}/" target="_blank" rel="noopener">Powered by The Legit Rank</a>
+  </div>
+</div>
+<script src="/embed-client.js" defer></script>
+</body></html>`;
+}
+
+module.exports.embedPage = embedPage;

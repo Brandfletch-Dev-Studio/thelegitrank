@@ -184,6 +184,21 @@ function redirect(res, loc, extraCookies) {
 }
 
 const MIME = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
+
+// The widget is the single page meant to be framed by other websites, so it
+// opts out of the app-wide frame ban. Everything else keeps DENY.
+function sendEmbed(res, code, body, headers = {}) {
+  res.writeHead(code, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors *; base-uri 'none'",
+    'Cache-Control': 'no-cache',
+    ...headers,
+  });
+  res.end(body);
+}
+
 function serveStatic(req, res, file) {
   const p = path.join(__dirname, 'public', file);
   if (!p.startsWith(path.join(__dirname, 'public'))) return send(res, 404, 'Not found');
@@ -224,6 +239,8 @@ async function handle(req, res) {
   if (method === 'GET' || method === 'HEAD') {
     if (pathname === '/style.css') return serveStatic(req, res, 'style.css');
     if (pathname === '/app.js') return serveStatic(req, res, 'app.js');
+    if (pathname === '/embed.js') return serveStatic(req, res, 'embed.js');
+    if (pathname === '/embed-client.js') return serveStatic(req, res, 'embed-client.js');
     if (pathname === '/og-default.jpg') return serveStatic(req, res, 'og-default.jpg');
     if (pathname === '/robots.txt') {
       const body = ['User-agent: *', 'Allow: /',
@@ -244,6 +261,29 @@ async function handle(req, res) {
     if (affiliate.get({ pathname, q, user, res, html, admAllow, ip, referer: req.headers.referer, ua: req.headers['user-agent'] })) return;
     if (publish.get({ pathname, q, user, res, html, admAllow })) return;
     if (engage.get({ pathname, q, user, res, html, admAllow })) return;
+    // Embedded reviews: a framed page for other people's sites, plus the JSON it
+    // polls every minute. Public, read-only, visible reviews only.
+    let em = pathname.match(/^\/embed\/([a-z0-9-]+)$/);
+    if (em) {
+      const b = dbm.getBusinessBySlug(em[1]);
+      const limit = Math.max(1, Math.min(10, parseInt(q.get('limit'), 10) || 5));
+      const data = b ? dbm.embedData(b.id, limit) : null;
+      if (!data) return sendEmbed(res, 404, '<p style="font-family:sans-serif;padding:16px">Business not found.</p>');
+      return sendEmbed(res, 200, views.embedPage({ data, theme: q.get('theme') === 'dark' ? 'dark' : 'light', base: publicBase(req) }), { 'X-Robots-Tag': 'noindex' });
+    }
+
+    em = pathname.match(/^\/api\/embed\/([a-z0-9-]+)$/);
+    if (em) {
+      const b = dbm.getBusinessBySlug(em[1]);
+      const limit = Math.max(1, Math.min(10, parseInt(q.get('limit'), 10) || 5));
+      const data = b ? dbm.embedData(b.id, limit) : null;
+      return send(res, data ? 200 : 404, JSON.stringify(data || { error: 'not_found' }), {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'no-store',
+      });
+    }
+
     if (pathname === '/for-businesses') {
       return html(res, 200, views.sellerPage({ user, stats: dbm.platformStats() }));
     }
@@ -397,7 +437,7 @@ async function handle(req, res) {
       const verif = dbm.db.prepare(
         `SELECT status, created_at, decided_at, admin_note, expires_at FROM verifications
          WHERE business_id = ? ORDER BY created_at DESC LIMIT 1`).get(b.id) || null;
-      return html(res, 200, views.bizManagePage({ user, b, reviews, verif, msg: q.get('msg') }));
+      return html(res, 200, views.bizManagePage({ user, b, reviews, verif, msg: q.get('msg'), base: publicBase(req) }));
     }
 
     // Roadmap #26 — permanent link to a single review: /review/<id>.
