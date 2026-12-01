@@ -1674,7 +1674,7 @@ function sellerPage({ user, stats = {} }) {
     <h1 class="sec">Your next customer is checking you out right now.</h1>
     <p class="sec-sub">Buyers here look a business up before they pay. A free profile puts your side of the story next to your reviews, so what people find is the whole record, not one bad afternoon.</p>
     <p class="seller-cta"><a class="btn btn-green" href="/businesses/new">Add your business, free →</a> <a class="btn btn-white" href="/search">Already listed? Find and claim it</a></p>
-    <p class="muted small">${n(stats.businesses)} businesses · ${n(stats.reviews)} buyer reviews · ${n(stats.verified)} verified sellers</p>
+    <p class="muted small">${n(stats.businesses)} businesses listed</p>
   </div></section>
 
   <section class="steps"><div class="wrap pitch">
