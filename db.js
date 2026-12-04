@@ -852,6 +852,14 @@ function embedData(bid, limit = 5) {
   };
 }
 
+// Roadmap #35 — every active listing, best-reviewed first, for the /compare pickers.
+function compareOptions() {
+  return db.prepare(`SELECT b.id, b.slug, b.name, b.category, b.city, b.country,
+      (SELECT ROUND(AVG(r.rating),1) FROM reviews r WHERE r.business_id = b.id AND r.hidden = 0) AS avg_rating,
+      (SELECT COUNT(*) FROM reviews r WHERE r.business_id = b.id AND r.hidden = 0) AS review_count
+    FROM businesses b WHERE b.status = 'active'
+    ORDER BY review_count DESC, LOWER(b.name) ASC LIMIT 400`).all();
+}
 module.exports = {
   db, init, now, hashPassword, verifyPassword, slugify, uniqueSlug,
   getBusinessBySlug, getBusinessById, searchBusinesses, topBusinesses, trendingBusinesses, listPlaces, businessesInPlace,
@@ -862,6 +870,6 @@ module.exports = {
   settingGet, settingSet, listCategories, myAppealFor, reviewHistory, addReviewEditHistory, saveReceipt, receiptFile, findBusinessDuplicates,
   savePhoto, photoFile, autoFlagReasons, saveBizLogo, bizLogoFile, saveClaimProof, claimProofFile, deleteReviewCascade,
   logInviteClick, inviteCount,
-  isFollowing, toggleFollow, markFollowSeen, followAlerts,
+  isFollowing, toggleFollow, markFollowSeen, followAlerts, compareOptions,
   embedData,
 };

@@ -521,6 +521,7 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
           ${cta}
           ${followCta}
           ${canEdit ? `<a class="btn-mini" href="/business/${esc(b.slug)}/manage">${t('mg.manage')}</a>` : ''}
+          <a class="btn-mini" href="/compare?a=${esc(b.slug)}">⇄ ${t('cmp.link')}</a>
           <details class="pop"><summary class="btn-mini">${t('biz.share')}</summary><div class="pop-body">${shareRow}${inviteRow}</div></details>
           ${ownerBar ? `<details class="pop"><summary class="btn-mini" aria-label="More">⋯</summary><div class="pop-body pop-links">${ownerBar}</div></details>` : ''}
         </div>
@@ -576,6 +577,101 @@ function businessPage({ user, b, reviews, dist, page, pages, myRev, alreadyRevie
       </div>
     </div>
   </section>` });
+}
+
+// ---------- COMPARE (roadmap #35) ----------
+// Two listings side by side. Server-rendered only: the pickers are a plain GET
+// form, so the strict CSP and the no-JS fallback both stay intact.
+function comparePage({ user, a, b, distA, distB, options = [], missing = [], same = false }) {
+  const opt = sel => `<option value="">${esc(tRaw('cmp.choose'))}</option>` + options.map(o =>
+    `<option value="${esc(o.slug)}"${sel === o.slug ? ' selected' : ''}>${esc(o.name)} · ${esc(o.city)}${o.avg_rating ? ` — ${o.avg_rating}★ (${o.review_count})` : ''}</option>`).join('');
+
+  const spread = d => `<span class="cmp-spread">${[5, 4, 3, 2, 1].map(n => `${n}★ ${d ? d[n] : 0}`).join('<br>')}</span>`;
+
+  const headCell = (x, fallback) => x
+    ? `<th scope="col" class="cmp-biz">
+        <a class="biz-avatar cmp-av" href="/business/${esc(x.slug)}" aria-hidden="true" tabindex="-1">${x.logo_path ? `<img src="/logo/${x.id}" alt="">` : esc(x.name.slice(0, 2).toUpperCase())}</a>
+        <a class="cmp-name" href="/business/${esc(x.slug)}">${esc(x.name)}</a>
+        ${x.verified ? `<span class="v-chip">✓ ${t('biz.verified')}</span>` : `<span class="nv-chip">${t('biz.notVerified')}</span>`}
+      </th>`
+    : `<th scope="col" class="cmp-biz"><span class="muted small">${esc(fallback)}</span></th>`;
+
+  const num = v => (v == null || v === '' ? null : Number(v));
+  const better = (va, vb) => {
+    const x = num(va), y = num(vb);
+    if (x == null || y == null || x === y) return [false, false];
+    return [x > y, y > x];
+  };
+  const cell = (inner, win) => `<td${win ? ' class="cmp-win"' : ''}>${inner}${win ? ` <span class="cmp-better">${t('cmp.better')}</span>` : ''}</td>`;
+  const row = (label, fa, fb, wins = [false, false]) =>
+    `<tr><th scope="row">${t(label)}</th>${cell(fa, wins[0])}${cell(fb, wins[1])}</tr>`;
+
+  const ratingRow = (() => {
+    const [wa, wb] = better(a && a.avg_rating, b && b.avg_rating);
+    const fa = a ? (a.avg_rating ? `${stars(a.avg_rating)} <b>${a.avg_rating}</b> <span class="muted small">/ 5</span>` : t('cmp.none')) : '—';
+    const fb = b ? (b.avg_rating ? `${stars(b.avg_rating)} <b>${b.avg_rating}</b> <span class="muted small">/ 5</span>` : t('cmp.none')) : '—';
+    return row('cmp.rating', fa, fb, [wa, wb]);
+  })();
+
+  const reviewRow = (() => {
+    const [wa, wb] = better(a && a.review_count, b && b.review_count);
+    return row('cmp.reviews', a ? String(a.review_count) : '—', b ? String(b.review_count) : '—', [wa, wb]);
+  })();
+
+  const link = x => x ? `<a href="/business/${esc(x.slug)}">${t('cmp.profile')} →</a>` : '—';
+
+  const seo = (a && b)
+    ? {
+        title: `${a.name} vs ${b.name} — side-by-side comparison — The Legit Rank`,
+        desc: `${a.name} (${a.avg_rating || 'no rating'}★, ${a.review_count} reviews) compared with ${b.name} (${b.avg_rating || 'no rating'}★, ${b.review_count} reviews). Ratings, review counts, verification and contact details side by side.`,
+        path: `/compare?a=${encodeURIComponent(a.slug)}&b=${encodeURIComponent(b.slug)}`,
+        jsonLd: [SEO.breadcrumbLd([
+          { name: 'Home', path: '/' },
+          { name: 'Compare', path: '/compare' },
+          { name: `${a.name} vs ${b.name}`, path: `/compare?a=${a.slug}&b=${b.slug}` },
+        ])],
+      }
+    : { title: 'Compare businesses — The Legit Rank', desc: 'Put two businesses side by side: ratings, review counts, verification and contact details.', path: '/compare', noindex: true };
+
+  return layout({ title: 'Compare businesses — The Legit Rank', user, seo, content: `
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="sec">${t('cmp.h1')}</h1>
+      <p class="muted">${t('cmp.sub')}</p>
+      <form class="cmp-pick" method="get" action="/compare">
+        <label>${t('cmp.pickA')}<select name="a">${opt(a ? a.slug : '')}</select></label>
+        <label>${t('cmp.pickB')}<select name="b">${opt(b ? b.slug : '')}</select></label>
+        <button class="btn btn-green" type="submit">${t('cmp.go')}</button>
+        ${(a && b) ? `<a class="btn btn-outline" href="/compare?a=${encodeURIComponent(b.slug)}&amp;b=${encodeURIComponent(a.slug)}">⇄ ${t('cmp.swap')}</a>` : ''}
+      </form>
+      ${missing.length ? `<p class="flash">${t('cmp.missing')}</p>` : ''}
+      ${same ? `<p class="flash">${t('cmp.same')}</p>` : ''}
+      ${(!a || !b) && !missing.length && !same ? `<div class="empty cmp-empty"><p class="muted">${t(a || b ? 'cmp.oneMore' : 'cmp.empty')}</p></div>` : ''}
+    </div>
+  </section>
+  ${(a && b) ? `
+  <section class="pad-sm">
+    <div class="wrap">
+      <div class="cmp-scroll">
+        <table class="cmp-table">
+          <thead><tr><th scope="col"><span class="muted small">${t('cmp.criteria')}</span></th>${headCell(a, '—')}${headCell(b, '—')}</tr></thead>
+          <tbody>
+            ${ratingRow}
+            ${reviewRow}
+            ${row('cmp.verified', a.verified ? `✓ ${t('biz.verified')}` : t('biz.notVerified'), b.verified ? `✓ ${t('biz.verified')}` : t('biz.notVerified'))}
+            ${row('cmp.category', esc(a.category), esc(b.category))}
+            ${row('cmp.location', `${esc(a.city)}, ${esc(a.country)}`, `${esc(b.city)}, ${esc(b.country)}`)}
+            ${row('cmp.spread', spread(distA), spread(distB))}
+            ${row('cmp.website', a.website ? `<a href="${esc(a.website)}" rel="nofollow noopener" target="_blank" title="${esc(a.website)}">${esc(siteLabel(a.website))}</a>` : '—', b.website ? `<a href="${esc(b.website)}" rel="nofollow noopener" target="_blank" title="${esc(b.website)}">${esc(siteLabel(b.website))}</a>` : '—')}
+            ${row('cmp.phone', a.phone ? esc(a.phone) : '—', b.phone ? esc(b.phone) : '—')}
+            ${row('cmp.since', a.created_at ? esc(String(a.created_at).slice(0, 4)) : '—', b.created_at ? esc(String(b.created_at).slice(0, 4)) : '—')}
+            <tr><th scope="row"></th><td>${link(a)}</td><td>${link(b)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>` : ''}
+  ` });
 }
 
 // ---------- REVIEW FORM ----------
@@ -1745,7 +1841,7 @@ function sellerPage({ user, stats = {} }) {
 module.exports = { layout, home, sellerPage, searchPage, categoryPage, placePage, businessPage, reviewForm, writeReviewPage, loginPage, signupPage,
   addBizPage, claimPage, dashboard, bizManagePage, verifyPage, deleteReviewPage, reviewPage, notFound, stars, bizCard, termsPage, privacyPage, cookiesPage,
   adminOverview, adminBusinesses, adminBusinessDetail, adminVerifications, adminModeration,
-  adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage, admPage };
+  adminReports, adminReportCase, adminUsers, adminSettings, adminAnalytics, adminAudit, reportPage, admPage, comparePage };
 
 // ---------- EMBEDDABLE REVIEWS WIDGET ----------
 // A standalone page, meant to be framed by somebody else's website. It is the

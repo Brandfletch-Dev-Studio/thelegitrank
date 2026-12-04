@@ -356,6 +356,28 @@ async function handle(req, res) {
       return html(res, 200, views.searchPage({ user, q: q_, category: cat, results: pageResults, totalResults, page, pages, mode: srch.mode, msg: q.get('msg'), places: dbm.listPlaces(), minRating, verifiedOnly, minReviews, sort }));
     }
 
+    if (pathname === '/compare') {
+      // Roadmap #35 — two listings side by side. Slugs are sanitised, unknown
+      // slugs are reported instead of 404ing, and comparing a business with
+      // itself falls back to picking a second one.
+      const pickSlug = v => String(v || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+      const aSlug = pickSlug(q.get('a'));
+      const bSlug = pickSlug(q.get('b'));
+      let a = aSlug ? dbm.getBusinessBySlug(aSlug) : null;
+      let b = bSlug ? dbm.getBusinessBySlug(bSlug) : null;
+      const missing = [];
+      if (aSlug && !a) missing.push(aSlug);
+      if (bSlug && !b) missing.push(bSlug);
+      const same = Boolean(a && b && a.id === b.id);
+      if (same) b = null;
+      return html(res, 200, views.comparePage({
+        user, a, b, same, missing,
+        distA: a ? dbm.ratingDistribution(a.id) : null,
+        distB: b ? dbm.ratingDistribution(b.id) : null,
+        options: dbm.compareOptions(),
+      }));
+    }
+
     let m = pathname.match(/^\/business\/([a-z0-9-]+)$/);
     if (m) {
       const b = dbm.getBusinessBySlug(m[1]);
