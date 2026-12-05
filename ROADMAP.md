@@ -41,7 +41,7 @@ Daily build automation works top-down. Mark done with `[x]`.
 - [x] 32. Sorting: most reviewed, top rated, newest
 - [x] 33. Pagination/infinite scroll on search
 - [x] 34. "Trending this week" section
-- [ ] 35. Compare two businesses side by side
+- [x] 35. Compare two businesses side by side
 - [ ] 36. Map view of businesses
 - [ ] 37. Suggest-a-business (request a listing)
 - [ ] 38. Related businesses on profiles

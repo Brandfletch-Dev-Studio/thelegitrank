@@ -47,3 +47,5 @@
 2026-11-21 — #31 Search filters: added minimum rating, minimum review count, and verified-only controls alongside existing category filtering; query parameters persist through category chips and clear correctly. Shipped in c291d3a, deployed and verified live (200 with filter controls and selected values).
 
 2026-11-22 — #32 Search sorting: added recommended, most reviewed, top rated, and newest options while preserving search filters; deployed and verified live.
+
+2026-12-05 — #35 Compare two businesses side by side: /compare?a=<slug>&b=<slug> renders two listings with rating, review count, category, location and a rating-distribution table, with a picker for each side; unknown slugs are named rather than 404'd and comparing a business with itself asks for a second one. Shipped in c214bf5, deployed via Coolify, verified live today (200, title "KwachaX vs Nyasadesk — side-by-side comparison", 11 comparison rows).
