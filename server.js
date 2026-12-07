@@ -166,7 +166,9 @@ function send(res, code, body, headers = {}) {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Frame-Options': 'DENY',
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",    'Cache-Control': 'no-cache',
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Cache-Control': 'no-cache',
     ...headers,
   });
   res.end(body);
@@ -224,7 +226,9 @@ async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const pathname = decodeURIComponent(url.pathname);
   const q = url.searchParams;
-  const method = req.method;
+  // HEAD is answered by the GET routes. Node's ServerResponse already drops the
+  // body for a HEAD request, so the router only has to stop 404-ing them.
+  const method = req.method === 'HEAD' ? 'GET' : req.method;
 
   // security: same-origin for POSTs
   if (method === 'POST' && req.headers.origin) {
@@ -246,7 +250,7 @@ async function handle(req, res) {
       const body = ['User-agent: *', 'Allow: /',
         'Disallow: /admin', 'Disallow: /api/', 'Disallow: /dashboard', 'Disallow: /businesses/new',
         'Disallow: /claim/', 'Disallow: /verify/', 'Disallow: /report',
-        'Disallow: /review/', 'Disallow: /login', 'Disallow: /signup', 'Disallow: /auth/',
+        'Disallow: /login', 'Disallow: /signup', 'Disallow: /auth/',
         '', 'Sitemap: ' + SEO.SITE + '/sitemap.xml', ''].join('\n');
       return send(res, 200, body, { 'Content-Type': 'text/plain; charset=utf-8' });
     }
@@ -724,6 +728,10 @@ async function handle(req, res) {
 
     if (pathname === '/sitemap.xml') {
       const biz = dbm.db.prepare(`SELECT slug, created_at FROM businesses WHERE status='active' ORDER BY id DESC LIMIT 5000`).all();
+      // Reviews are the only original writing on the site, so they belong in the
+      // sitemap too. Hidden reviews and reviews of an inactive business stay out.
+      const revs = dbm.db.prepare(`SELECT r.id, r.created_at FROM reviews r JOIN businesses b ON b.id = r.business_id
+        WHERE r.hidden = 0 AND b.status = 'active' ORDER BY r.id DESC LIMIT 5000`).all();
       const cats = dbm.db.prepare(`SELECT category, COUNT(*) AS n FROM businesses WHERE status='active' GROUP BY category HAVING n > 0`).all();
       const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const entry = (p, lastmod, priority) => `<url><loc>${esc(SEO.SITE + p)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}<priority>${priority}</priority></url>`;
@@ -736,6 +744,7 @@ async function handle(req, res) {
         .concat([entry('/blog', today, '0.7')])
         .concat(blog.sitemapEntries().map(p => entry('/blog/' + p.slug, (p.updated_at || '').slice(0, 10) || undefined, '0.8')))
         .concat(biz.map(b => entry('/business/' + b.slug, (b.created_at || '').slice(0, 10) || undefined, '0.9')))
+        .concat(revs.map(r => entry('/review/' + r.id, (r.created_at || '').slice(0, 10) || undefined, '0.5')))
         .join('');
       return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
         { 'Content-Type': 'application/xml; charset=utf-8' });
